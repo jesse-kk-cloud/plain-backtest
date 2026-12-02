@@ -4,7 +4,7 @@ on:
     branches: [ams-backtest-research]
     paths:
       - "backtest/scripts/run_ams_dca_exploratory.py"
-      - "backtest/experiments/TIM/TIM-v0.80__26-12-02__ams_daily_dca_score/experiment.json"
+      - "backtest/experiments/TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/experiment.json"
       - ".github/workflows/ams-dca-exploratory.yml"
 concurrency:
   group: ams-research-branch-writes
@@ -15,6 +15,8 @@ jobs:
   exploratory:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      AMS_RUN_ID: ams-model-comparison-${{ github.run_id }}-a${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,8 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f backtest/experiments/TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/runs/
-          git diff --cached --quiet || git commit -m "Record AMS exploratory DCA run 2026-12-02"
+          git add -f "backtest/experiments/TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/runs/$AMS_RUN_ID"
+          git diff --cached --quiet || git commit -m "Record AMS exploratory DCA run $AMS_RUN_ID"
           git pull --rebase origin ams-backtest-research
-          git push origin ams-backtest-research
           git push origin ams-backtest-research
