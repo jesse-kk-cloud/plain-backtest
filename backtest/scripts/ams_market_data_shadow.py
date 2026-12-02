@@ -65,11 +65,27 @@ for ticker in ["VIX", "VXN"]:
     indices[ticker] = save_bytes(f"{ticker}.csv", data, url, len(normalized),
                                  normalized.date.min(), normalized.date.max())
 
+rates = {}
+fred_url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTB3"
+fred_raw = fetch_url(fred_url)
+fred = pd.read_csv(pd.io.common.BytesIO(fred_raw))
+fred.columns = [str(c).strip().lower() for c in fred.columns]
+date_col = next((c for c in fred.columns if c in ("observation_date", "date")), None)
+rate_col = next((c for c in fred.columns if c == "dtb3"), None)
+if not date_col or not rate_col:
+    raise RuntimeError(f"DTB3 unexpected FRED schema: {list(fred.columns)}")
+fred[date_col] = pd.to_datetime(fred[date_col], errors="coerce")
+fred[rate_col] = pd.to_numeric(fred[rate_col], errors="coerce")
+fred = fred.dropna(subset=[date_col, rate_col]).sort_values(date_col)
+normalized = pd.DataFrame({"date": fred[date_col].dt.strftime("%Y-%m-%d"), "rate_pct": fred[rate_col]})
+data = normalized.to_csv(index=False, float_format="%.8g").encode()
+rates["DTB3"] = save_bytes("DTB3.csv", data, fred_url, len(normalized), normalized.date.min(), normalized.date.max())
+
 report = {
     "schema_version": 1, "status": "candidate_pending_review",
     "generated_at_utc": datetime.now(timezone.utc).isoformat(),
     "approved_data_mutated": False,
-    "assets": assets, "volatility_indices": indices,
+    "assets": assets, "volatility_indices": indices, "interest_rates": rates,
     "limitations": [
         "Yahoo Finance data are independent candidate observations, not promoted or substituted into approved history.",
         "Adjusted Close is retained separately; exact cash-dividend ledger and adjustment methodology require reconciliation.",
@@ -86,6 +102,7 @@ pointer.parent.mkdir(parents=True, exist_ok=True)
 pointer.write_text(json.dumps(latest, indent=2)+"\n", encoding="utf-8")
 print(json.dumps({"run_id":STAMP,"assets":{k:(v["rows"],v["start"],v["end"]) for k,v in assets.items()},
                   "indices":{k:(v["rows"],v["start"],v["end"]) for k,v in indices.items()},
+                  "rates":{k:(v["rows"],v["start"],v["end"]) for k,v in rates.items()},
                   "approved_data_mutated":False}, indent=2))
 
 # Trigger isolated shadow intake after workflow registration.
