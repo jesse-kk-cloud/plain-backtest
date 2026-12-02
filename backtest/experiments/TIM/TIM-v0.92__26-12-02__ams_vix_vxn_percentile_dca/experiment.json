@@ -159,6 +159,49 @@
     "selection_rule": "No parameter optimization in this exploratory comparison; compare the five predeclared models on identical contribution budgets and disclose unavailable inputs. Do not select a winner from full-history results.",
     "validation_plan": "Run five predeclared models on frozen candidate snapshot 20261202T080025Z; verify independent cash/share/equity ledger and PyBroker replay. Then perform predeclared train-only model selection and rolling walk-forward, followed by a separately frozen holdout only after the model definitions and data are frozen. This experiment remains candidate_pending_review and cannot be promoted.",
     "promotion_criteria": "Candidate data approved, exact dividend and cash-yield conventions reconciled, independent and PyBroker ledgers pass, formal run lifecycle and validation gates pass, and a predeclared walk-forward plus untouched locked holdout remains robust after costs.",
-    "rejection_conditions": "Reject or redesign if accounting fails, percentile mapping is unstable across windows, results depend on data-adjustment ambiguity, reserve cash is persistently idle without risk-adjusted benefit, or walk-forward results fail."
+    "rejection_conditions": "Reject or redesign if accounting fails, percentile mapping is unstable across windows, results depend on data-adjustment ambiguity, reserve cash is persistently idle without risk-adjusted benefit, or walk-forward results fail.",
+    "walk_forward_plan": {
+      "status": "predeclared_retrospective_diagnostic_not_locked_holdout",
+      "QQQ": [
+        {
+          "train": "1999-03-10/2009-12-31",
+          "test": "2010-01-04/2014-12-31"
+        },
+        {
+          "train": "1999-03-10/2014-12-31",
+          "test": "2015-01-02/2019-12-31"
+        },
+        {
+          "train": "1999-03-10/2019-12-31",
+          "test": "2020-01-02/2024-12-31"
+        },
+        {
+          "train": "1999-03-10/2024-12-31",
+          "test": "2025-01-02/2026-12-01"
+        }
+      ],
+      "VOO": [
+        {
+          "train": "2010-09-09/2014-12-31",
+          "test": "2015-01-02/2019-12-31"
+        },
+        {
+          "train": "2010-09-09/2019-12-31",
+          "test": "2020-01-02/2024-12-31"
+        },
+        {
+          "train": "2010-09-09/2024-12-31",
+          "test": "2025-01-02/2026-12-01"
+        }
+      ],
+      "selection_rule": {
+        "primary_metric": "Sharpe ratio on unitized NAV with cash yield included and zero additional risk-free subtraction",
+        "eligibility": "Candidate CAGR must be no more than 2 percentage points below fixed 1x, and candidate maximum drawdown must not be more than 3 percentage points worse than fixed 1x, measured on the same training window",
+        "tie_breaker": "If eligible Sharpe ratios are within 0.02, choose the simpler model with fewer score components; if no dynamic model is eligible, select fixed 1x",
+        "test_execution": "Reinitialize cash reserve and daily contribution schedule at the beginning of each test window; select models using training data only; do not retune within a test window"
+      },
+      "locked_holdout_policy": "All historical observations through 2026-12-01 have already been used in exploratory reports and are not an untouched locked holdout. Reserve future observations after 2026-12-01 for prospective paper-trading validation; do not tune on those observations.",
+      "contamination_note": "The historical test windows above are already visible in descriptive full-history reports. Results must be labelled retrospective walk-forward diagnostics, not a pristine locked test."
+    }
   }
 }
