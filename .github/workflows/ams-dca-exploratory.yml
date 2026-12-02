@@ -4,7 +4,6 @@ on:
     branches: [ams-backtest-research]
     paths:
       - "backtest/scripts/run_ams_dca_exploratory.py"
-      - "backtest/experiments/TIM/TIM-v0.92__26-12-02__ams_vix_vxn_percentile_dca/experiment.json"
 concurrency:
   group: ams-research-dca-write
   cancel-in-progress: false
