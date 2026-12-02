@@ -9,12 +9,27 @@ import pandas as pd
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"backtest"))
 from quantkit.stochrsi_scaled_pools import ScaledPoolResult, run_compiled_pybroker, compiled_daily_state
+DEFAULT_EXPERIMENT_PATH="backtest/experiments/TIM/TIM-v0.91__26-12-02__ams_daily_dca_score"
+EXP_DIR=(ROOT/os.environ.get("AMS_EXPERIMENT_PATH",DEFAULT_EXPERIMENT_PATH)).resolve()
+CONFIG=json.loads((EXP_DIR/"experiment.json").read_text())
+PARAMS=CONFIG["parameters"]
 LATEST=json.loads((ROOT/"data/processed/updates/ams_market_data_shadow/latest.json").read_text())
 SNAP=ROOT/"data/processed/updates/ams_market_data_shadow"/LATEST["run_id"]
 RUN_ID=os.environ.get("AMS_RUN_ID") or f"ams-model-comparison-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
-OUT=ROOT/"backtest/experiments/TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/runs"/RUN_ID
+OUT=EXP_DIR/"runs"/RUN_ID
 OUT.mkdir(parents=True,exist_ok=True)
-COST=0.0005
+BASES={key:float(value) for key,value in PARAMS["base_daily_contribution"].items()}
+COST=float(PARAMS["cost_bps_per_side"])/10000.0
+SMA_WINDOW=int(PARAMS["trend_window"])
+DRAWDOWN_WINDOW=int(PARAMS.get("drawdown_window",252))
+VIX_THRESHOLDS=[float(x) for x in PARAMS["vix_thresholds"]]
+DRAWDOWN_THRESHOLDS=[float(x) for x in PARAMS["drawdown_thresholds"]]
+TREND_THRESHOLDS=[float(x) for x in PARAMS.get("trend_deviation_thresholds",[0.05,0.0,-0.05,-0.10])]
+TREND_POINTS=[float(x) for x in PARAMS.get("trend_score_points",[0,5,12,18,25])]
+MULTIPLIER_MAP=PARAMS["multiplier_map"]
+VOL_LOOKBACK=int(PARAMS.get("volatility_percentile_lookback",252))
+VOL_MIN_PERIODS=int(PARAMS.get("volatility_percentile_min_periods",252))
+VOL_PERCENTILE_THRESHOLDS=[float(x)/100.0 for x in PARAMS.get("volatility_percentile_thresholds",[50,70,85,95])]
 
 def sha(p):
     h=hashlib.sha256()
@@ -28,36 +43,39 @@ def read(name):
     return d
 
 def trend_score(dev):
-    if dev>0.05:return 0
-    if dev>0:return 5
-    if dev>-0.05:return 12
-    if dev>-0.10:return 18
-    return 25
+    if not np.isfinite(dev): return 0
+    for index, threshold in enumerate(TREND_THRESHOLDS):
+        if dev > threshold: return TREND_POINTS[index]
+    return TREND_POINTS[-1]
 
 def dd_score(dd):
     x=-dd*100
-    if x<5:return 0
-    if x<10:return 5
-    if x<15:return 10
-    if x<20:return 15
-    if x<30:return 20
-    return 25
+    for index, threshold in enumerate(DRAWDOWN_THRESHOLDS):
+        if x < threshold: return index*5
+    return len(DRAWDOWN_THRESHOLDS)*5
 
 def vix_score(v):
-    if v<18:return 0
-    if v<25:return 5
-    if v<30:return 10
-    if v<40:return 15
-    return 20
+    for index, threshold in enumerate(VIX_THRESHOLDS):
+        if v < threshold: return index*5
+    return len(VIX_THRESHOLDS)*5
+
+def volatility_percentile_score(percentile):
+    if not np.isfinite(percentile): return 0
+    for index, threshold in enumerate(VOL_PERCENTILE_THRESHOLDS):
+        if percentile < threshold: return index*5
+    return len(VOL_PERCENTILE_THRESHOLDS)*5
+
+def rolling_percentile(series):
+    return series.rolling(VOL_LOOKBACK,min_periods=VOL_MIN_PERIODS).apply(
+        lambda values: float(np.count_nonzero(values <= values[-1]))/len(values),
+        raw=True
+    )
 
 def mult(score):
-    if score<20:return .5
-    if score<35:return 1
-    if score<50:return 1.5
-    if score<65:return 2
-    if score<75:return 3
-    if score<85:return 4
-    return 5
+    for band, value in MULTIPLIER_MAP.items():
+        lower, upper = [int(part) for part in band.split("-")]
+        if score < upper+1: return float(value)
+    return float(list(MULTIPLIER_MAP.values())[-1])
 
 def xirr(flows,dates):
     days=np.array([(d-dates[0]).days for d in dates],dtype=float)/365.2425
@@ -225,28 +243,41 @@ def main():
     market["vix"]=vix["close"].reindex(market.index).ffill()
     results={}
     daily_out=[]
-    for sym,base in [("VOO",200.),("QQQ",100.)]:
+    for sym in ("VOO","QQQ"):
+        base=BASES[sym]
         px=read(sym)
         ix=px.index
         close=px["adj_close"].astype(float)
-        sma=close.rolling(200,min_periods=200).mean()
-        peak=close.rolling(252,min_periods=1).max()
+        sma=close.rolling(SMA_WINDOW,min_periods=SMA_WINDOW).mean()
+        peak=close.rolling(DRAWDOWN_WINDOW,min_periods=1).max()
         dd=close/peak-1
         m=market.reindex(ix).ffill()
         ms=((m["spy"]<m["spy_sma"]).fillna(False).astype(int)+(m["qqq"]<m["qqq_sma"]).fillna(False).astype(int))
         breadth=np.select([ms==2,ms==1],[15,7.5],default=0)
         v=m["vix"].fillna(15)
+        vix_percentile=rolling_percentile(m["vix"])
+        vxn_series=vxn["close"].reindex(ix).ffill()
+        vxn_percentile=rolling_percentile(vxn_series)
+        if sym=="QQQ":
+            vol_percentile=vix_percentile.copy()
+            vol_percentile.loc[vxn_percentile.notna()]=vxn_percentile.loc[vxn_percentile.notna()]
+        else:
+            vol_percentile=vix_percentile
         score=pd.DataFrame(index=ix)
         score["trend"]=((close/sma)-1).apply(lambda x:trend_score(x) if np.isfinite(x) else 0)
         score["drawdown"]=dd.apply(dd_score)
         score["vix"]=v.apply(vix_score)
+        score["volatility_percentile"]=vol_percentile
+        score["volatility_percentile_score"]=vol_percentile.apply(volatility_percentile_score)
         score["market_confirmation"]=breadth
         score["macro_neutral"]=7.5
         score["legacy_score"]=score[["trend","drawdown","vix","market_confirmation","macro_neutral"]].sum(axis=1)
         score["drawdown_only_score"]=score["drawdown"]*4.0
-        # Candidate B: trend+drawdown 35, VIX 15, market confirmation 15,
-        # valuation/rates neutral 7.5/15, earnings/cash-flow neutral 10/20.
+        # Historical proxy with neutral placeholders retained for comparison.
         score["revised_score"]=score["trend"]*0.7+score["drawdown"]*0.7+score["vix"]*0.75+score["market_confirmation"]+7.5+10.0
+        # Candidate with no fabricated fundamentals: normalize the available 65 points to 100.
+        score["revised_vol_percentile_score"]=(score["trend"]*0.7+score["drawdown"]*0.7+
+            score["volatility_percentile_score"]*0.75+score["market_confirmation"])*100.0/65.0
         sgov_returns=sgov["adj_close"].pct_change().reindex(ix)
         tbill_returns=(dtb3["rate_pct"].reindex(ix).ffill().fillna(0.0)/100.0/252.0)
         cash_returns=tbill_returns.copy()
@@ -257,7 +288,8 @@ def main():
           "fixed_1x":(pd.DataFrame({"score":np.zeros(len(ix))},index=ix),False),
           "drawdown_only":(pd.DataFrame({"score":score["drawdown_only_score"]},index=ix),True),
           "legacy_composite":(pd.DataFrame({"score":score["legacy_score"]},index=ix),True),
-          "revised_composite_proxy":(pd.DataFrame({"score":score["revised_score"]},index=ix),True)
+          "revised_composite_proxy":(pd.DataFrame({"score":score["revised_score"]},index=ix),True),
+          "revised_volatility_percentile_proxy":(pd.DataFrame({"score":score["revised_vol_percentile_score"]},index=ix),True)
         }
         results[sym]={}
         for label,(model_score,dynamic) in models.items():
@@ -283,6 +315,8 @@ def main():
       "legacy_score_definition":"trend 25 + drawdown 25 + VIX 20 + market proxy 15 + macro neutral 7.5/15",
       "drawdown_only_definition":"drawdown score (0-25) scaled to 0-100 before the frozen multiplier map",
       "revised_score_definition":"trend+drawdown 35 + VIX 15 + market proxy 15 + valuation/rates neutral 7.5/15 + earnings/cash-flow neutral 10/20",
+      "volatility_percentile_definition":f"rolling {VOL_LOOKBACK}-session percentile; VOO uses VIX; QQQ uses VXN when a full window is available and VIX percentile before then; score bands 50/70/85/95 percentiles",
+      "revised_volatility_percentile_score_definition":"trend 17.5 + drawdown 17.5 + volatility percentile 15 + market proxy 15, normalized from available 65 points to 100; no neutral placeholders",
       "macro_fundamentals_score":"fixed neutral scores for unavailable valuation/rates and earnings/cash-flow inputs; not historical fundamental evidence",
       "market_confirmation":"proxy using SPY and QQQ below their 200-session moving averages; not full market breadth",
       "created_at_utc":datetime.now(timezone.utc).isoformat()
