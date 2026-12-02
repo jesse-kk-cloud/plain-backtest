@@ -1,0 +1,107 @@
+{
+  "run_id": "ams-exploratory-20261202",
+  "results": {
+    "VOO": {
+      "fixed_1x": {
+        "start": "2010-09-09",
+        "end": "2026-12-01",
+        "sessions": 4082,
+        "daily_contribution_usd": 200.0,
+        "total_external_contributions_usd": 816400.0,
+        "ending_equity_usd": 2880929.83,
+        "ending_cash_usd": 0.0,
+        "ending_shares": 4240.839880562044,
+        "time_weighted_cagr_pct": 14.4158,
+        "max_drawdown_pct": -33.9932,
+        "annual_volatility_pct": 17.0243,
+        "sharpe_zero_rf": 0.8782,
+        "xirr_pct": 14.1621,
+        "buy_days": 4082,
+        "mean_target_multiple": 1.0,
+        "cash_days_pct": 0.0
+      },
+      "ams_score_reserve": {
+        "start": "2010-09-09",
+        "end": "2026-12-01",
+        "sessions": 4082,
+        "daily_contribution_usd": 200.0,
+        "total_external_contributions_usd": 816400.0,
+        "ending_equity_usd": 2439417.83,
+        "ending_cash_usd": 165900.0,
+        "ending_shares": 3346.70598089447,
+        "time_weighted_cagr_pct": 12.3471,
+        "max_drawdown_pct": -27.9676,
+        "annual_volatility_pct": 14.1563,
+        "sharpe_zero_rf": 0.8952,
+        "xirr_pct": 12.3984,
+        "buy_days": 4082,
+        "mean_target_multiple": 0.8025,
+        "cash_days_pct": 98.87
+      }
+    },
+    "QQQ": {
+      "fixed_1x": {
+        "start": "1999-03-10",
+        "end": "2026-12-01",
+        "sessions": 6976,
+        "daily_contribution_usd": 100.0,
+        "total_external_contributions_usd": 697600.0,
+        "ending_equity_usd": 7835207.85,
+        "ending_cash_usd": 0.0,
+        "ending_shares": 11694.165359727886,
+        "time_weighted_cagr_pct": 10.3956,
+        "max_drawdown_pct": -82.977,
+        "annual_volatility_pct": 26.9559,
+        "sharpe_zero_rf": 0.5022,
+        "xirr_pct": 14.5559,
+        "buy_days": 6976,
+        "mean_target_multiple": 1.0,
+        "cash_days_pct": 0.0
+      },
+      "ams_score_reserve": {
+        "start": "1999-03-10",
+        "end": "2026-12-01",
+        "sessions": 6976,
+        "daily_contribution_usd": 100.0,
+        "total_external_contributions_usd": 697600.0,
+        "ending_equity_usd": 7364184.38,
+        "ending_cash_usd": 62800.0,
+        "ending_shares": 10897.425814266155,
+        "time_weighted_cagr_pct": 9.4878,
+        "max_drawdown_pct": -81.295,
+        "annual_volatility_pct": 25.3701,
+        "sharpe_zero_rf": 0.4847,
+        "xirr_pct": 14.2178,
+        "buy_days": 6976,
+        "mean_target_multiple": 1.2257,
+        "cash_days_pct": 87.73
+      }
+    }
+  },
+  "provenance": {
+    "run_id": "ams-exploratory-20261202",
+    "stage": "exploratory",
+    "status": "candidate_pending_review",
+    "snapshot": "data/processed/updates/ams_market_data_shadow/20261202T073503Z",
+    "source_hashes": {
+      "VOO.csv": "710bac92d57775f9b7d8b3254355e245274be67cda32c05ad25a290ad134b1d9",
+      "QQQ.csv": "f9e354a677b7f509410d2eda2ed56938dd54c6079a1c42c56466817640e1d643",
+      "SPY.csv": "77582fb2cc1d0e800dc4ee9c7c059979cc80237fb3fae9557b3b770c6d0167a4",
+      "VIX.csv": "58a1de3165dbb4a581f6922352d48fc9afbf885de20929acd4bc4bf1efd6c2bb",
+      "VXN.csv": "6624a480a3b664750121fb552bc2882df15b7df97942edd59afa85fba32d6318"
+    },
+    "adjustment": "Yahoo adj_close used as a total-return price proxy; exact cash dividend ledger not independently reconciled",
+    "execution": "next-session adjusted close proxy; not exchange-executable raw-price fill",
+    "cost": "5 bps per buy notional, embedded in share quantity",
+    "cash_interest": "0%",
+    "external_contributions": "VOO $200 and QQQ $100 per trading session, identical between fixed and dynamic strategies",
+    "unavailable_score_inputs": [
+      "historical valuation/rates",
+      "earnings/cash-flow quality",
+      "market breadth"
+    ],
+    "macro_fundamentals_score": "fixed neutral 7.5/15; this is not historical fundamental evidence",
+    "market_confirmation": "proxy using SPY and QQQ below their 200-session moving averages; not full market breadth",
+    "created_at_utc": "2026-12-02T07:46:45.621245+00:00"
+  }
+}

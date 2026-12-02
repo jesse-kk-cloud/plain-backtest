@@ -1,0 +1,78 @@
+{
+  "VOO": {
+    "fixed_1x": {
+      "start": "2010-09-09",
+      "end": "2026-12-01",
+      "sessions": 4082,
+      "daily_contribution_usd": 200.0,
+      "total_external_contributions_usd": 816400.0,
+      "ending_equity_usd": 2880929.83,
+      "ending_cash_usd": 0.0,
+      "ending_shares": 4240.839880562044,
+      "time_weighted_cagr_pct": 14.4158,
+      "max_drawdown_pct": -33.9932,
+      "annual_volatility_pct": 17.0243,
+      "sharpe_zero_rf": 0.8782,
+      "xirr_pct": 14.1621,
+      "buy_days": 4082,
+      "mean_target_multiple": 1.0,
+      "cash_days_pct": 0.0
+    },
+    "ams_score_reserve": {
+      "start": "2010-09-09",
+      "end": "2026-12-01",
+      "sessions": 4082,
+      "daily_contribution_usd": 200.0,
+      "total_external_contributions_usd": 816400.0,
+      "ending_equity_usd": 2439417.83,
+      "ending_cash_usd": 165900.0,
+      "ending_shares": 3346.70598089447,
+      "time_weighted_cagr_pct": 12.3471,
+      "max_drawdown_pct": -27.9676,
+      "annual_volatility_pct": 14.1563,
+      "sharpe_zero_rf": 0.8952,
+      "xirr_pct": 12.3984,
+      "buy_days": 4082,
+      "mean_target_multiple": 0.8025,
+      "cash_days_pct": 98.87
+    }
+  },
+  "QQQ": {
+    "fixed_1x": {
+      "start": "1999-03-10",
+      "end": "2026-12-01",
+      "sessions": 6976,
+      "daily_contribution_usd": 100.0,
+      "total_external_contributions_usd": 697600.0,
+      "ending_equity_usd": 7835207.85,
+      "ending_cash_usd": 0.0,
+      "ending_shares": 11694.165359727886,
+      "time_weighted_cagr_pct": 10.3956,
+      "max_drawdown_pct": -82.977,
+      "annual_volatility_pct": 26.9559,
+      "sharpe_zero_rf": 0.5022,
+      "xirr_pct": 14.5559,
+      "buy_days": 6976,
+      "mean_target_multiple": 1.0,
+      "cash_days_pct": 0.0
+    },
+    "ams_score_reserve": {
+      "start": "1999-03-10",
+      "end": "2026-12-01",
+      "sessions": 6976,
+      "daily_contribution_usd": 100.0,
+      "total_external_contributions_usd": 697600.0,
+      "ending_equity_usd": 7364184.38,
+      "ending_cash_usd": 62800.0,
+      "ending_shares": 10897.425814266155,
+      "time_weighted_cagr_pct": 9.4878,
+      "max_drawdown_pct": -81.295,
+      "annual_volatility_pct": 25.3701,
+      "sharpe_zero_rf": 0.4847,
+      "xirr_pct": 14.2178,
+      "buy_days": 6976,
+      "mean_target_multiple": 1.2257,
+      "cash_days_pct": 87.73
+    }
+  }
+}
