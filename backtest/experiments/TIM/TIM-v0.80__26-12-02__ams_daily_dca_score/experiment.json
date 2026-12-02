@@ -12,13 +12,17 @@
   "excluded_symbols": {},
   "data_policy": {
     "stage": "candidate_pending_review",
-    "snapshot": "data/processed/updates/ams_market_data_shadow/20261202T073503Z",
+    "snapshot": "data/processed/updates/ams_market_data_shadow/20261202T080025Z",
     "price_field": "adj_close",
     "execution_proxy": "next_session_adjusted_close",
     "known_gaps": [
-      "Yahoo adjusted close is not an independently reconciled cash-dividend ledger",
-      "Daily historical fundamentals, valuation, rates and breadth series are not included in this first exploratory pass",
-      "No approved-data promotion; no supplier splicing"
+      "Yahoo adjusted close is a total-return price proxy; exact cash dividend ledger not independently reconciled",
+      "Next-session adjusted close is an execution proxy, not an exchange-executable fill",
+      "Historical valuation/rates, earnings/cash-flow quality and full market breadth are unavailable in the first score prototype",
+      "Market confirmation is proxied by SPY and QQQ relative to SMA200",
+      "SGOV adjusted-close returns are used from 2020-06; before SGOV launch DTB3 annualized discount yield divided by 252 approximates cash yield",
+      "VOO/QQQ cross-source adjustment differences remain material on selected dates; no supplier splicing",
+      "Candidate data remain pending review and are not approved"
     ],
     "source_hashes_required": true
   },
@@ -96,7 +100,7 @@
     "hypothesis": "A reserve-funded dynamic contribution schedule may improve entry timing versus fixed 1x DCA without increasing cumulative external contributions; performance must be evaluated on unitized time-weighted NAV and money-weighted XIRR.",
     "primary_metric": "Out-of-sample time-weighted CAGR and maximum drawdown, interpreted with XIRR, ending cash, invested capital, turnover and multiplier frequency.",
     "selection_rule": "No parameter optimization in this first pass; use the frozen inherited score thresholds only as a diagnostic baseline.",
-    "validation_plan": "First execute a frozen exploratory historical run; then reconcile ledger and compare with fixed 1x under identical contribution schedules. A separate walk-forward and locked holdout experiment is required before any promotion.",
+    "validation_plan": "Completed one frozen exploratory full-history run with equal external contributions and independent cash/share/equity ledger reconciliation. Next compare fixed 1x, drawdown-only, legacy score and revised score on identical budgets; then run rolling walk-forward and a locked holdout. No promotion until candidate data approval and formal repository validation.",
     "promotion_criteria": "Candidate data approved, independent accounting reconciliation, complete source provenance, all formal tests and validation gates pass, and separate walk-forward/locked holdout remains robust after costs.",
     "rejection_conditions": "Reject or redesign if accounting fails, return depends on data adjustment ambiguity, reserve funding is insufficient to implement the requested multiples, or results are unstable out of sample."
   }
