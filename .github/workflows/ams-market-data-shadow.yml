@@ -7,6 +7,9 @@ on:
       - "backtest/scripts/ams_market_data_shadow.py"
       - ".github/workflows/ams-market-data-shadow.yml"
   workflow_dispatch:
+concurrency:
+  group: ams-research-branch-writes
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -31,7 +34,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin ams-backtest-research
           git add -f data/processed/updates/ams_market_data_shadow
           git commit -m "Add AMS market data shadow candidate snapshot"
+          git pull --rebase origin ams-backtest-research
           git push origin ams-backtest-research
