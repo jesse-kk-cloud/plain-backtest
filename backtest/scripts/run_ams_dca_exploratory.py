@@ -1,0 +1,178 @@
+from __future__ import annotations
+import csv, hashlib, json, math
+from pathlib import Path
+from datetime import datetime, timezone
+import numpy as np
+import pandas as pd
+
+ROOT=Path(__file__).resolve().parents[2]
+SNAP=ROOT/"data/processed/updates/ams_market_data_shadow/20261202T073503Z"
+OUT=ROOT/"backtest/experiments/TIM/TIM-v0.80__26-12-02__ams_daily_dca_score/runs/ams-exploratory-20261202"
+OUT.mkdir(parents=True,exist_ok=True)
+COST=0.0005
+
+def sha(p):
+    h=hashlib.sha256()
+    with p.open("rb") as f:
+        for b in iter(lambda:f.read(1024*1024),b""): h.update(b)
+    return h.hexdigest()
+
+def read(name):
+    d=pd.read_csv(SNAP/f"{name}.csv",parse_dates=["date"])
+    d=d.sort_values("date").drop_duplicates("date").set_index("date")
+    return d
+
+def trend_score(dev):
+    if dev>0.05:return 0
+    if dev>0:return 5
+    if dev>-0.05:return 12
+    if dev>-0.10:return 18
+    return 25
+
+def dd_score(dd):
+    x=-dd*100
+    if x<5:return 0
+    if x<10:return 5
+    if x<15:return 10
+    if x<20:return 15
+    if x<30:return 20
+    return 25
+
+def vix_score(v):
+    if v<18:return 0
+    if v<25:return 5
+    if v<30:return 10
+    if v<40:return 15
+    return 20
+
+def mult(score):
+    if score<20:return .5
+    if score<35:return 1
+    if score<50:return 1.5
+    if score<65:return 2
+    if score<75:return 3
+    if score<85:return 4
+    return 5
+
+def xirr(flows,dates):
+    days=np.array([(d-dates[0]).days for d in dates],dtype=float)/365.2425
+    def f(r): return float(np.sum(flows/np.power(1+r,days)))
+    lo,hi=-.999,10.
+    if f(lo)*f(hi)>0:return None
+    for _ in range(200):
+        mid=(lo+hi)/2
+        if f(lo)*f(mid)<=0:hi=mid
+        else:lo=mid
+    return (lo+hi)/2*100
+
+def metrics(daily,base):
+    nav=np.array([x["nav"] for x in daily],float)
+    ret=pd.Series(nav).pct_change().dropna()
+    yrs=max((daily[-1]["date"]-daily[0]["date"]).days/365.2425,1/365.2425)
+    cagr=(nav[-1]/nav[0])**(1/yrs)-1 if nav[0]>0 else float("nan")
+    dd=nav/np.maximum.accumulate(nav)-1
+    flows=np.array([-base]*len(daily)+[daily[-1]["equity"]],float)
+    dates=[x["date"] for x in daily]+[daily[-1]["date"]]
+    return {
+      "start":str(daily[0]["date"].date()),"end":str(daily[-1]["date"].date()),
+      "sessions":len(daily),"daily_contribution_usd":base,
+      "total_external_contributions_usd":round(base*len(daily),2),
+      "ending_equity_usd":round(daily[-1]["equity"],2),
+      "ending_cash_usd":round(daily[-1]["cash"],2),
+      "ending_shares":daily[-1]["shares"],
+      "time_weighted_cagr_pct":round(cagr*100,4),
+      "max_drawdown_pct":round(float(dd.min())*100,4),
+      "annual_volatility_pct":round(float(ret.std(ddof=1)*math.sqrt(252))*100,4) if len(ret)>1 else None,
+      "sharpe_zero_rf":round(float(ret.mean()/ret.std(ddof=1)*math.sqrt(252)),4) if len(ret)>1 and ret.std(ddof=1)>0 else None,
+      "xirr_pct":round(xirr(flows,dates),4) if xirr(flows,dates) is not None else None,
+      "buy_days":sum(x["buy_amount"]>0 for x in daily),
+      "mean_target_multiple":round(float(np.mean([x["multiple"] for x in daily])),4),
+      "cash_days_pct":round(float(np.mean([x["cash"]>0 for x in daily]))*100,2)
+    }
+
+def simulate(sym,base,px,scoreframe,dynamic):
+    cash=0.; shares=0.; units=0.; daily=[]; orders=[]
+    prev_score=0
+    for i,(date,row) in enumerate(px.iterrows()):
+        price=float(row["adj_close"])
+        if not np.isfinite(price) or price<=0: continue
+        # Contribution is identical in every strategy; it is the only external cash flow.
+        cash+=base
+        if i==0:
+            units=base/price
+        else:
+            prev_eq=shares*price+cash-base
+            nav_pre=prev_eq/units if units>0 else 1.
+            units+=base/max(nav_pre,1e-12)
+        score=float(scoreframe.loc[date,"score"]) if date in scoreframe.index else 0.
+        target=mult(prev_score) if dynamic else 1.
+        spend=min(cash,base*target)
+        if spend>0:
+            qty=spend/(price*(1+COST))
+            shares+=qty
+            cash-=spend
+            orders.append({"date":str(date.date()),"symbol":sym,"multiple":target,"score_used":prev_score,"price_adj_close":price,"cash_spent":round(spend,6),"shares_bought":qty,"fee_usd":round(spend* COST/(1+COST),6)})
+        equity=shares*price+cash
+        nav=equity/units if units>0 else 1.
+        daily.append({"date":date,"symbol":sym,"cash":cash,"shares":shares,"equity":equity,"units":units,"nav":nav,"score":score,"multiple":target,"buy_amount":spend})
+        prev_score=score
+    return daily,orders
+
+def main():
+    spy=read("SPY"); qqq=read("QQQ"); vix=read("VIX")
+    market=pd.DataFrame(index=spy.index.union(qqq.index).sort_values())
+    market["spy"]=spy["adj_close"].reindex(market.index).ffill()
+    market["qqq"]=qqq["adj_close"].reindex(market.index).ffill()
+    market["spy_sma"]=market["spy"].rolling(200,min_periods=200).mean()
+    market["qqq_sma"]=market["qqq"].rolling(200,min_periods=200).mean()
+    market["vix"]=vix["close"].reindex(market.index).ffill()
+    results={}
+    daily_out=[]
+    for sym,base in [("VOO",200.),("QQQ",100.)]:
+        px=read(sym)
+        ix=px.index
+        close=px["adj_close"].astype(float)
+        sma=close.rolling(200,min_periods=200).mean()
+        peak=close.rolling(252,min_periods=1).max()
+        dd=close/peak-1
+        m=market.reindex(ix).ffill()
+        ms=((m["spy"]<m["spy_sma"]).fillna(False).astype(int)+(m["qqq"]<m["qqq_sma"]).fillna(False).astype(int))
+        breadth=np.select([ms==2,ms==1],[15,7.5],default=0)
+        v=m["vix"].fillna(15)
+        score=pd.DataFrame(index=ix)
+        score["trend"]=((close/sma)-1).apply(lambda x:trend_score(x) if np.isfinite(x) else 0)
+        score["drawdown"]=dd.apply(dd_score)
+        score["vix"]=v.apply(vix_score)
+        score["market_confirmation"]=breadth
+        score["macro_neutral"]=7.5
+        score["score"]=score[["trend","drawdown","vix","market_confirmation","macro_neutral"]].sum(axis=1)
+        fixed,fo=simulate(sym,base,px,score,False)
+        dyn,do=simulate(sym,base,px,score,True)
+        results[sym]={"fixed_1x":metrics(fixed,base),"ams_score_reserve":metrics(dyn,base)}
+        for label,series,orders in [("fixed_1x",fixed,fo),("ams_score_reserve",dyn,do)]:
+            for r in series:
+                daily_out.append({"strategy":label,**{k:(str(v.date()) if k=="date" else v) for k,v in r.items()}})
+            pd.DataFrame(orders).to_csv(OUT/f"{sym}_{label}_orders.csv",index=False)
+        score.assign(date=score.index.strftime("%Y-%m-%d")).to_csv(OUT/f"{sym}_daily_score.csv",index=False)
+    pd.DataFrame(daily_out).to_csv(OUT/"daily_account_state.csv",index=False)
+    provenance={
+      "run_id":"ams-exploratory-20261202","stage":"exploratory","status":"candidate_pending_review",
+      "snapshot":str(SNAP.relative_to(ROOT)),
+      "source_hashes":{f"{s}.csv":sha(SNAP/f"{s}.csv") for s in ["VOO","QQQ","SPY","VIX","VXN"]},
+      "adjustment":"Yahoo adj_close used as a total-return price proxy; exact cash dividend ledger not independently reconciled",
+      "execution":"next-session adjusted close proxy; not exchange-executable raw-price fill",
+      "cost":"5 bps per buy notional, embedded in share quantity",
+      "cash_interest":"0%",
+      "external_contributions":"VOO $200 and QQQ $100 per trading session, identical between fixed and dynamic strategies",
+      "unavailable_score_inputs":["historical valuation/rates","earnings/cash-flow quality","market breadth"],
+      "macro_fundamentals_score":"fixed neutral 7.5/15; this is not historical fundamental evidence",
+      "market_confirmation":"proxy using SPY and QQQ below their 200-session moving averages; not full market breadth",
+      "created_at_utc":datetime.now(timezone.utc).isoformat()
+    }
+    (OUT/"provenance.json").write_text(json.dumps(provenance,indent=2)+"\n")
+    (OUT/"metrics.json").write_text(json.dumps(results,indent=2)+"\n")
+    summary={"run_id":"ams-exploratory-20261202","results":results,"provenance":provenance}
+    (OUT/"report.json").write_text(json.dumps(summary,indent=2)+"\n")
+    print(json.dumps(summary,indent=2))
+
+if __name__=="__main__": main()
