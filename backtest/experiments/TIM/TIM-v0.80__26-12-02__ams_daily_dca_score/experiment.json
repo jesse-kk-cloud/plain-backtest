@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "experiment_id": "ams_daily_dca_score_v1",
+  "created_at_utc": "2026-12-02T00:00:00+00:00",
+  "status": "exploratory",
+  "active_run_id": null,
+  "latest_validated_run_id": null,
+  "symbols": [
+    "VOO",
+    "QQQ"
+  ],
+  "excluded_symbols": {},
+  "data_policy": {
+    "stage": "candidate_pending_review",
+    "snapshot": "data/processed/updates/ams_market_data_shadow/20261202T073503Z",
+    "price_field": "adj_close",
+    "execution_proxy": "next_session_adjusted_close",
+    "known_gaps": [
+      "Yahoo adjusted close is not an independently reconciled cash-dividend ledger",
+      "Daily historical fundamentals, valuation, rates and breadth series are not included in this first exploratory pass",
+      "No approved-data promotion; no supplier splicing"
+    ],
+    "source_hashes_required": true
+  },
+  "strategy": {
+    "name": "ams_daily_dca_score",
+    "description": "Daily cash contributions are made to a reserve. A price/VIX score selects a target spend multiple; actual purchases are limited by available reserve. No leverage, borrowing or sales.",
+    "buy_rule": "At each completed session, compute the score from information available through that close; on the next session's adjusted close, spend min(reserve_cash, base_daily_contribution * mapped_multiple), subject to the same cumulative contribution budget.",
+    "sell_rule": "No sells; fractional shares are retained.",
+    "signal_time": "After completed regular-session close.",
+    "execution_time": "Next regular-session adjusted close proxy; exploratory only.",
+    "positioning": "Long-only fractional shares plus unspent cash reserve; daily contribution is fixed at $200 VOO and $100 QQQ; max target spend is 5x daily base, limited by accumulated reserve.",
+    "plain_language": {
+      "summary": "每天固定存入定投资金，模型决定从现金储备中拿出多少买入，不借钱、不融资、不卖出持仓。",
+      "buy": "根据上一交易日收盘后可见的趋势、回撤和恐慌程度确定下一交易日目标买入倍数。",
+      "sell": "本策略不卖出，持有份额长期累积。",
+      "execution": "信号在收盘后计算，下一交易日执行；本轮使用复权收盘价作为成交代理，因此只属于探索性研究。",
+      "position": "每天分别存入VOO 200美元、QQQ 100美元；未花资金留在现金储备，目标倍数最高5倍。"
+    }
+  },
+  "parameters": {
+    "trend_window": 200,
+    "vix_thresholds": [
+      18,
+      25,
+      30,
+      40
+    ],
+    "drawdown_thresholds": [
+      5,
+      10,
+      15,
+      20,
+      30
+    ],
+    "multiplier_map": {
+      "0-19": 0.5,
+      "20-34": 1,
+      "35-49": 1.5,
+      "50-64": 2,
+      "65-74": 3,
+      "75-84": 4,
+      "85-100": 5
+    },
+    "max_multiplier": 5,
+    "base_daily_contribution": {
+      "VOO": 200,
+      "QQQ": 100
+    },
+    "cost_bps_per_side": 5,
+    "score_components_available": [
+      "SMA200 deviation",
+      "52-week drawdown",
+      "VIX level",
+      "SPY/QQQ trend confirmation"
+    ],
+    "score_components_not_yet_available": [
+      "valuation and interest-rate history",
+      "earnings and cash-flow quality",
+      "historical market breadth"
+    ]
+  },
+  "cost_scenarios_bps_per_side": [
+    5
+  ],
+  "initial_cash": 0,
+  "financing": "disabled",
+  "benchmark": "Fixed 1x daily contribution invested each session, same contribution schedule and same cumulative external budget.",
+  "reporting": {
+    "template_id": "exploratory_csv_v1",
+    "template_path": "backtest/report_templates",
+    "reuse_review": "No formal HTML report in this first prototype; machine-readable exploratory outputs only."
+  },
+  "research": {
+    "stage": "exploratory",
+    "hypothesis": "A reserve-funded dynamic contribution schedule may improve entry timing versus fixed 1x DCA without increasing cumulative external contributions; performance must be evaluated on unitized time-weighted NAV and money-weighted XIRR.",
+    "primary_metric": "Out-of-sample time-weighted CAGR and maximum drawdown, interpreted with XIRR, ending cash, invested capital, turnover and multiplier frequency.",
+    "selection_rule": "No parameter optimization in this first pass; use the frozen inherited score thresholds only as a diagnostic baseline.",
+    "validation_plan": "First execute a frozen exploratory historical run; then reconcile ledger and compare with fixed 1x under identical contribution schedules. A separate walk-forward and locked holdout experiment is required before any promotion.",
+    "promotion_criteria": "Candidate data approved, independent accounting reconciliation, complete source provenance, all formal tests and validation gates pass, and separate walk-forward/locked holdout remains robust after costs.",
+    "rejection_conditions": "Reject or redesign if accounting fails, return depends on data adjustment ambiguity, reserve funding is insufficient to implement the requested multiples, or results are unstable out of sample."
+  }
+}
