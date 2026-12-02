@@ -3,6 +3,7 @@ import csv, hashlib, json, math, os
 from pathlib import Path
 from datetime import datetime, timezone
 import sys
+import importlib.metadata as metadata
 import numpy as np
 import pandas as pd
 
@@ -246,6 +247,7 @@ def main():
         source_path=SNAP/filename
         if not source_path.is_file() or sha(source_path)!=expected_hash:
             raise RuntimeError(f"Pinned candidate source hash mismatch: {filename}")
+    (OUT/"experiment_snapshot.json").write_text(json.dumps(CONFIG,ensure_ascii=False,indent=2)+"\n")
     spy=read("SPY"); qqq=read("QQQ"); vix=read("VIX"); vxn=read("VXN"); sgov=read("SGOV"); dtb3=read("DTB3")
     market=pd.DataFrame(index=spy.index.union(qqq.index).sort_values())
     market["spy"]=spy["adj_close"].reindex(market.index).ffill()
@@ -317,28 +319,85 @@ def main():
         score.assign(date=score.index.strftime("%Y-%m-%d")).to_csv(OUT/f"{sym}_daily_score.csv",index=False)
     pd.DataFrame(daily_out).to_csv(OUT/"daily_account_state.csv",index=False)
     provenance={
+      "experiment_id":CONFIG["experiment_id"],
       "run_id":RUN_ID,"stage":"exploratory","status":"candidate_pending_review",
+      "experiment_config_sha256":sha(EXP_DIR/"experiment.json"),
       "snapshot":str(SNAP.relative_to(ROOT)),"snapshot_run_id":SNAPSHOT_RUN_ID,
-      "source_hashes":{f"{s}.csv":sha(SNAP/f"{s}.csv") for s in ["VOO","QQQ","SPY","VIX","VXN","SGOV","DTB3"]},
+      "source_hashes":{f"{name}.csv":sha(SNAP/f"{name}.csv") for name in ["VOO","QQQ","SPY","VIX","VXN","SGOV","DTB3"]},
+      "code_hashes":{
+        "backtest/scripts/run_ams_dca_exploratory.py":sha(Path(__file__).resolve()),
+        "backtest/quantkit/stochrsi_scaled_pools.py":sha(ROOT/"backtest/quantkit/stochrsi_scaled_pools.py")
+      },
+      "environment":{
+        "python":sys.version.split()[0],"numpy":np.__version__,"pandas":pd.__version__,
+        "lib_pybroker":metadata.version("lib-pybroker")
+      },
       "adjustment":"Yahoo adj_close used as a total-return price proxy; exact cash dividend ledger not independently reconciled",
       "execution":"next-session adjusted close proxy after the first-session warmup; not exchange-executable raw-price fill",
-      "cost":"5 bps per buy notional, embedded in share quantity",
+      "cost":f"{PARAMS['cost_bps_per_side']} bps per buy notional, embedded in fill price",
       "cash_interest":"SGOV adjusted-close daily total-return proxy from 2020-06 onward; before SGOV launch, DTB3 annualized discount yield divided by 252; exact cash yield ledger not reconciled",
-      "external_contributions":"VOO $200 and QQQ $100 per trading session, identical between fixed and dynamic strategies",
+      "external_contributions":f"VOO {BASES['VOO']} USD and QQQ {BASES['QQQ']} USD per trading session, identical between fixed and dynamic strategies",
       "unavailable_score_inputs":["historical valuation/rates","earnings/cash-flow quality","market breadth"],
       "legacy_score_definition":"trend 25 + drawdown 25 + VIX 20 + market proxy 15 + macro neutral 7.5/15",
       "drawdown_only_definition":"drawdown score (0-25) scaled to 0-100 before the frozen multiplier map",
-      "revised_score_definition":"trend+drawdown 35 + VIX 15 + market proxy 15 + valuation/rates neutral 7.5/15 + earnings/cash-flow neutral 10/20",
+      "revised_score_definition":"trend+drawdown 35 + VIX 15 + market proxy 15 + valuation/rates neutral 7.5/15 + earnings/cash-flow neutral 10/20; effective maximum 82.5",
       "volatility_percentile_definition":f"rolling {VOL_LOOKBACK}-session percentile; VOO uses VIX; QQQ uses VXN when a full window is available and VIX percentile before then; score bands 50/70/85/95 percentiles",
       "revised_volatility_percentile_score_definition":"trend 17.5 + drawdown 17.5 + volatility percentile 15 + market proxy 15, normalized from available 65 points to 100; no neutral placeholders",
+      "missing_data_policy":PARAMS.get("missing_data_policy",""),
       "macro_fundamentals_score":"fixed neutral scores for unavailable valuation/rates and earnings/cash-flow inputs; not historical fundamental evidence",
-      "market_confirmation":"proxy using SPY and QQQ below their 200-session moving averages; not full market breadth",
+      "market_confirmation":f"proxy using SPY and QQQ below their {SMA_WINDOW}-session moving averages; neutral score when either SMA warmup is unavailable; not full market breadth",
       "created_at_utc":datetime.now(timezone.utc).isoformat()
     }
-    (OUT/"provenance.json").write_text(json.dumps(provenance,indent=2)+"\n")
-    (OUT/"metrics.json").write_text(json.dumps(results,indent=2)+"\n")
+    (OUT/"provenance.json").write_text(json.dumps(provenance,ensure_ascii=False,indent=2)+"\n")
+    (OUT/"metrics.json").write_text(json.dumps(results,ensure_ascii=False,indent=2)+"\n")
     summary={"run_id":RUN_ID,"results":results,"provenance":provenance}
-    (OUT/"report.json").write_text(json.dumps(summary,indent=2)+"\n")
+    (OUT/"report.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n")
+    model_names={
+      "fixed_1x":"Fixed 1x","drawdown_only":"Drawdown only",
+      "legacy_composite":"Legacy composite","revised_composite_proxy":"Revised composite (neutral placeholders)",
+      "revised_volatility_percentile_proxy":"VIX/VXN percentile normalized"
+    }
+    report_lines=[
+      f"# AMS VIX/VXN percentile DCA comparison — {RUN_ID}","",
+      f"- Experiment: {CONFIG['experiment_id']}",
+      f"- Frozen snapshot: {SNAPSHOT_RUN_ID} (candidate_pending_review), data through 2026-12-01",
+      f"- Contribution budget: VOO {BASES['VOO']} USD/session; QQQ {BASES['QQQ']} USD/session; identical across models",
+      f"- Cost: {PARAMS['cost_bps_per_side']} bp per buy; cash reserve earns the documented SGOV/DTB3 proxy",
+      "- First session is a warm-up contribution only; subsequent signals execute on the next session's adjusted-close proxy",
+      "- Fractional shares, long-only, no leverage, no borrowing; unused contributions remain in cash",
+      "",
+      "## Historical results",""
+    ]
+    for symbol in ("VOO","QQQ"):
+      report_lines += [f"### {symbol}","",
+        "| Model | TWR CAGR | Max drawdown | XIRR | Ending equity | Ending cash | PyBroker replay |",
+        "|---|---:|---:|---:|---:|---:|---|"]
+      for label,entry in results[symbol].items():
+        m=entry["metrics"]
+        report_lines.append(
+          f"| {model_names[label]} | {m['time_weighted_cagr_pct']:.2f}% | {m['max_drawdown_pct']:.2f}% | "
+          f"{m['xirr_pct']:.2f}% | USD {m['ending_equity_usd']:,.0f} | USD {m['ending_cash_usd']:,.0f} | "
+          f"{entry['pybroker_ledger_check']['status']} |"
+        )
+      report_lines.append("")
+    report_lines += [
+      "## Reconciliation and limitations","",
+      "- Each model/symbol combination is checked against an independent cash/share/equity ledger and a PyBroker replay of the reference-generated orders.",
+      "- PyBroker validates order execution and account-state reconciliation; it does not independently generate the AMS score signals.",
+      "- Yahoo adjusted close is a total-return price proxy, not a fully reconciled dividend cash ledger; adjusted-close fills are not executable raw-price fills.",
+      "- Cash yield uses SGOV adjusted-close returns after its launch and DTB3/252 before then; this is approximate.",
+      "- VOO uses VIX percentile; QQQ uses VXN percentile after a full 252-session VXN history is available and VIX percentile before then.",
+      "- Historical valuation/rates, earnings/cash-flow quality and full market breadth are not yet incorporated.",
+      "- Historical windows already viewed in earlier reports are not an untouched locked holdout. A predeclared retrospective walk-forward is diagnostic only; future data after 2026-12-01 are reserved for prospective paper testing.",
+      "- This is an exploratory candidate-data run, not a formal start_experiment_run/validate_run promotion. Do not treat the score weights as a live investment rule."
+    ]
+    (OUT/"report.md").write_text("\n".join(report_lines)+"\n",encoding="utf-8")
+    artifacts={}
+    for artifact in sorted(OUT.rglob("*")):
+      if artifact.is_file() and artifact.name!="artifact_manifest.json":
+        relative=artifact.relative_to(OUT).as_posix()
+        artifacts[relative]={"bytes":artifact.stat().st_size,"sha256":sha(artifact)}
+    (OUT/"artifact_manifest.json").write_text(json.dumps({"run_id":RUN_ID,"artifacts":artifacts},ensure_ascii=False,indent=2)+"\n")
     print(json.dumps(summary,indent=2))
 
 if __name__=="__main__": main()
