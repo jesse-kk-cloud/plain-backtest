@@ -42,7 +42,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add backtest/experiments/scorecard.csv backtest/experiments/strategy_evolution.md backtest/experiments/research_map.html backtest/experiments/program_evolution/TIM.md
-          git diff --cached --quiet || git commit -m "Rebuild AMS research catalog after experiment repair"
+          git status --short
+          git add -A
+          git diff --cached --quiet || git commit -m "Rebuild AMS research catalog after experiment update"
           git pull --rebase origin ams-backtest-research
           git push origin ams-backtest-research
