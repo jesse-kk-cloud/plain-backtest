@@ -8,7 +8,7 @@ import pandas as pd
 ROOT=Path(__file__).resolve().parents[2]
 LATEST=json.loads((ROOT/"data/processed/updates/ams_market_data_shadow/latest.json").read_text())
 SNAP=ROOT/"data/processed/updates/ams_market_data_shadow"/LATEST["run_id"]
-OUT=ROOT/"backtest/experiments/TIM/TIM-v0.80__26-12-02__ams_daily_dca_score/runs/ams-exploratory-20261202_sgov"
+OUT=ROOT/"backtest/experiments/TIM/TIM-v0.80__26-12-02__ams_daily_dca_score/runs/ams-exploratory-20261202_sgov_v2"
 OUT.mkdir(parents=True,exist_ok=True)
 COST=0.0005
 
@@ -113,12 +113,39 @@ def simulate(sym,base,px,scoreframe,cash_returns,dynamic):
             qty=spend/(price*(1+COST))
             shares+=qty
             cash-=spend
-            orders.append({"date":str(date.date()),"symbol":sym,"multiple":target,"score_used":prev_score,"price_adj_close":price,"cash_spent":round(spend,6),"shares_bought":qty,"fee_usd":round(spend* COST/(1+COST),6)})
+            orders.append({"date":str(date.date()),"signal_date":str(px.index[i-1].date()) if i>0 else None,"symbol":sym,"multiple":target,"score_used":prev_score,"price_adj_close":price,"cash_spent":round(spend,6),"shares_bought":qty,"fee_usd":round(spend* COST/(1+COST),6)})
         equity=shares*price+cash
         nav=equity/units if units>0 else 1.
-        daily.append({"date":date,"symbol":sym,"cash":cash,"shares":shares,"equity":equity,"units":units,"nav":nav,"score":score,"multiple":target,"buy_amount":spend})
+        daily.append({"date":date,"symbol":sym,"cash":cash,"shares":shares,"equity":equity,"units":units,"nav":nav,"score":score,"multiple":target,"buy_amount":spend,"contribution":base})
         prev_score=score
     return daily,orders
+
+def reconcile_ledger(px,cash_returns,base,daily,orders):
+    by_date={pd.Timestamp(o["date"]):o for o in orders}
+    cash=0.0; shares=0.0
+    for i,(date,row) in enumerate(px.iterrows()):
+        price=float(row["adj_close"])
+        if i>0: cash*=1+float(cash_returns.loc[date])
+        cash+=base
+        order=by_date.get(date)
+        if order:
+            spend=float(order["cash_spent"])
+            expected_qty=spend/(price*(1+COST))
+            if abs(expected_qty-float(order["shares_bought"]))>1e-9:
+                raise AssertionError(f"share fill mismatch on {date}")
+            if order["signal_date"] is not None and pd.Timestamp(order["signal_date"])>=date:
+                raise AssertionError(f"look-ahead timing violation on {date}")
+            cash-=spend; shares+=expected_qty
+        rec=daily[i]
+        equity=shares*price+cash
+        for key,actual,expected in [("cash",rec["cash"],cash),("shares",rec["shares"],shares),("equity",rec["equity"],equity)]:
+            if abs(float(actual)-float(expected))>1e-6:
+                raise AssertionError(f"independent ledger mismatch {key} on {date}: {actual} != {expected}")
+    if len(daily)!=len(px):
+        raise AssertionError("daily state length differs from source sessions")
+    if any(float(o["multiple"])>5 or float(o["multiple"])<0.5 for o in orders):
+        raise AssertionError("target multiplier outside 0.5x–5x")
+    return {"status":"passed","daily_rows_reconciled":len(daily),"orders_reconciled":len(orders),"tolerance":1e-6}
 
 def main():
     spy=read("SPY"); qqq=read("QQQ"); vix=read("VIX"); sgov=read("SGOV")
@@ -151,7 +178,9 @@ def main():
         cash_returns=sgov["adj_close"].pct_change().reindex(ix).fillna(0.0).clip(lower=-0.05)
         fixed,fo=simulate(sym,base,px,score,cash_returns,False)
         dyn,do=simulate(sym,base,px,score,cash_returns,True)
-        results[sym]={"fixed_1x":metrics(fixed,base),"ams_score_reserve":metrics(dyn,base)}
+        fixed_check=reconcile_ledger(px,cash_returns,base,fixed,fo)
+        dynamic_check=reconcile_ledger(px,cash_returns,base,dyn,do)
+        results[sym]={"fixed_1x":metrics(fixed,base),"ams_score_reserve":metrics(dyn,base),"ledger_checks":{"fixed_1x":fixed_check,"ams_score_reserve":dynamic_check}}
         for label,series,orders in [("fixed_1x",fixed,fo),("ams_score_reserve",dyn,do)]:
             for r in series:
                 daily_out.append({"strategy":label,**{k:(str(v.date()) if k=="date" else v) for k,v in r.items()}})
@@ -159,9 +188,9 @@ def main():
         score.assign(date=score.index.strftime("%Y-%m-%d")).to_csv(OUT/f"{sym}_daily_score.csv",index=False)
     pd.DataFrame(daily_out).to_csv(OUT/"daily_account_state.csv",index=False)
     provenance={
-      "run_id":"ams-exploratory-20261202","stage":"exploratory","status":"candidate_pending_review",
+      "run_id":"ams-exploratory-20261202-sgov-v2","stage":"exploratory","status":"candidate_pending_review",
       "snapshot":str(SNAP.relative_to(ROOT)),"snapshot_run_id":LATEST["run_id"],
-      "source_hashes":{f"{s}.csv":sha(SNAP/f"{s}.csv") for s in ["VOO","QQQ","SPY","VIX","VXN"]},
+      "source_hashes":{f"{s}.csv":sha(SNAP/f"{s}.csv") for s in ["VOO","QQQ","SPY","VIX","VXN","SGOV"]},
       "adjustment":"Yahoo adj_close used as a total-return price proxy; exact cash dividend ledger not independently reconciled",
       "execution":"next-session adjusted close proxy; not exchange-executable raw-price fill",
       "cost":"5 bps per buy notional, embedded in share quantity",
