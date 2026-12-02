@@ -113,7 +113,7 @@ def simulate(sym,base,px,scoreframe,cash_returns,dynamic):
             qty=spend/(price*(1+COST))
             shares+=qty
             cash-=spend
-            orders.append({"date":str(date.date()),"signal_date":str(px.index[i-1].date()) if i>0 else None,"symbol":sym,"multiple":target,"score_used":prev_score,"price_adj_close":price,"cash_spent":round(spend,6),"shares_bought":qty,"fee_usd":round(spend* COST/(1+COST),6)})
+            orders.append({"date":str(date.date()),"signal_date":str(px.index[i-1].date()) if i>0 else None,"symbol":sym,"multiple":target,"score_used":prev_score,"price_adj_close":price,"cash_spent":spend,"shares_bought":qty,"fee_usd":spend* COST/(1+COST)})
         equity=shares*price+cash
         nav=equity/units if units>0 else 1.
         daily.append({"date":date,"symbol":sym,"cash":cash,"shares":shares,"equity":equity,"units":units,"nav":nav,"score":score,"multiple":target,"buy_amount":spend,"contribution":base})
@@ -208,7 +208,7 @@ def main():
     }
     (OUT/"provenance.json").write_text(json.dumps(provenance,indent=2)+"\n")
     (OUT/"metrics.json").write_text(json.dumps(results,indent=2)+"\n")
-    summary={"run_id":"ams-exploratory-20261202","results":results,"provenance":provenance}
+    summary={"run_id":"ams-exploratory-20261202-sgov-dtb3-v3","results":results,"provenance":provenance}
     (OUT/"report.json").write_text(json.dumps(summary,indent=2)+"\n")
     print(json.dumps(summary,indent=2))
 
