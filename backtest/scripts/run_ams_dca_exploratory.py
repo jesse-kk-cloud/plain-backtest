@@ -257,6 +257,7 @@ def main():
     market["vix"]=vix["close"].reindex(market.index).ffill()
     results={}
     daily_out=[]
+    walk_forward_results={}
     for sym in ("VOO","QQQ"):
         base=BASES[sym]
         px=read(sym)
@@ -317,6 +318,53 @@ def main():
                 daily_out.append({"strategy":label,**{k:(str(v.date()) if k=="date" else v) for k,v in row.items()}})
             pd.DataFrame(orders).to_csv(OUT/f"{sym}_{label}_orders.csv",index=False)
         score.assign(date=score.index.strftime("%Y-%m-%d")).to_csv(OUT/f"{sym}_daily_score.csv",index=False)
+
+        # Predeclared retrospective walk-forward diagnostic. All indicators are
+        # computed causally from rolling history; each train/test account is reset.
+        wf_plan=CONFIG.get("research",{}).get("walk_forward_plan",{}).get(sym,[])
+        wf_rows=[]
+        model_priority=["drawdown_only","legacy_composite","revised_composite_proxy","revised_volatility_percentile_proxy"]
+        for window_no,window in enumerate(wf_plan,1):
+            train_start,train_end=window["train"].split("/")
+            test_start,test_end=window["test"].split("/")
+            train_px=px.loc[train_start:train_end]
+            train_cash=cash_returns.reindex(train_px.index).fillna(0.0)
+            train_stats={}
+            for label,(model_score,dynamic) in models.items():
+                d,_,_=simulate(sym,base,train_px,model_score.reindex(train_px.index).fillna(0.0),train_cash,dynamic)
+                train_stats[label]=metrics(d,base)
+            fixed=train_stats["fixed_1x"]
+            eligible=[]
+            for label in model_priority:
+                candidate=train_stats[label]
+                cagr_ok=candidate["time_weighted_cagr_pct"] >= fixed["time_weighted_cagr_pct"]-2.0
+                drawdown_ok=candidate["max_drawdown_pct"] >= fixed["max_drawdown_pct"]-3.0
+                if cagr_ok and drawdown_ok:
+                    eligible.append(label)
+            if not eligible:
+                selected="fixed_1x"
+                selection_reason="No dynamic model met the predeclared training CAGR/drawdown guardrails; selected fixed 1x."
+            else:
+                best_sharpe=max(train_stats[label]["sharpe_zero_rf"] for label in eligible)
+                near_best=[label for label in eligible if train_stats[label]["sharpe_zero_rf"] >= best_sharpe-0.02]
+                selected=next(label for label in model_priority if label in near_best)
+                selection_reason="Highest eligible training Sharpe; within 0.02, simpler model preferred."
+            test_px=px.loc[test_start:test_end]
+            test_cash=cash_returns.reindex(test_px.index).fillna(0.0)
+            test_score,dynamic=models[selected]
+            test_daily,_,_=simulate(sym,base,test_px,test_score.reindex(test_px.index).fillna(0.0),test_cash,dynamic)
+            fixed_score,fixed_dynamic=models["fixed_1x"]
+            fixed_daily,_,_=simulate(sym,base,test_px,fixed_score.reindex(test_px.index).fillna(0.0),test_cash,fixed_dynamic)
+            wf_rows.append({
+                "window":window_no,"train":window["train"],"test":window["test"],
+                "selected_model":selected,"selection_reason":selection_reason,
+                "training_metrics":train_stats,
+                "test_selected_metrics":metrics(test_daily,base),
+                "test_fixed_1x_metrics":metrics(fixed_daily,base),
+                "dynamic_eligible_on_training":eligible
+            })
+        walk_forward_results[sym]=wf_rows
+    (OUT/"walk_forward_diagnostic.json").write_text(json.dumps({"status":"retrospective_diagnostic_not_locked_holdout","results":walk_forward_results,"v2_status":"not_tested: historical valuation, earnings/cash-flow and complete breadth inputs are unavailable; four-layer weights alone do not define a score mapping"},ensure_ascii=False,indent=2)+"\n")
     pd.DataFrame(daily_out).to_csv(OUT/"daily_account_state.csv",index=False)
     provenance={
       "experiment_id":CONFIG["experiment_id"],
@@ -391,7 +439,19 @@ def main():
       "- Historical windows already viewed in earlier reports are not an untouched locked holdout. A predeclared retrospective walk-forward is diagnostic only; future data after 2026-12-01 are reserved for prospective paper testing.",
       "- This is an exploratory candidate-data run, not a formal start_experiment_run/validate_run promotion. Do not treat the score weights as a live investment rule."
     ]
-    (OUT/"report.md").write_text("\n".join(report_lines)+"\n",encoding="utf-8")
+    report_lines += ["","## Predeclared retrospective walk-forward diagnostic","",
+      "Training-only model selection uses the frozen CAGR/drawdown guardrails and Sharpe tie-breaker in experiment.json. Each test window resets its cash/share account; test observations are not used to choose that window's model.",
+      "These historical windows have already appeared in full-history exploratory reports, so they are retrospective diagnostics, not an untouched locked holdout.","",
+      "| Symbol | Test window | Training-selected model | Test CAGR | Test MDD | Fixed 1x CAGR | Fixed 1x MDD |",
+      "|---|---|---|---:|---:|---:|---:|"]
+    for symbol,rows in walk_forward_results.items():
+      for row in rows:
+        sm=row["test_selected_metrics"]; fm=row["test_fixed_1x_metrics"]
+        report_lines.append(f"| {symbol} | {row['test']} | {model_names[row['selected_model']]} | {sm['time_weighted_cagr_pct']:.2f}% | {sm['max_drawdown_pct']:.2f}% | {fm['time_weighted_cagr_pct']:.2f}% | {fm['max_drawdown_pct']:.2f}% |")
+    report_lines += ["","## V2 four-layer model status","",
+      "The proposed 30/45/15/10 four-layer V2 is not tested in this run. Historical valuation, earnings/cash-flow quality and full market breadth are unavailable; layer weights without fully specified historical inputs and scoring rules are not a backtestable model.",
+      "The retrospective walk-forward is diagnostic only; future observations after 2026-12-01 remain reserved for prospective paper validation."]
+    (OUT/"report.md").write_text("\\n".join(report_lines)+"\\n",encoding="utf-8")
     artifacts={}
     for artifact in sorted(OUT.rglob("*")):
       if artifact.is_file() and artifact.name!="artifact_manifest.json":
