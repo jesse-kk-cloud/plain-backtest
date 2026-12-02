@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "experiment_id": "ams_daily_dca_vix_vxn_percentile_v1",
+  "created_at_utc": "2026-12-02T00:00:00+00:00",
+  "status": "exploratory",
+  "active_run_id": null,
+  "latest_validated_run_id": null,
+  "symbols": [
+    "VOO",
+    "QQQ"
+  ],
+  "excluded_symbols": {},
+  "data_policy": {
+    "stage": "candidate_pending_review",
+    "snapshot": "data/processed/updates/ams_market_data_shadow/20261202T080025Z",
+    "price_field": "adj_close",
+    "execution_proxy": "next_session_adjusted_close",
+    "known_gaps": [
+      "Yahoo adjusted close is a total-return price proxy; exact cash dividend ledger not independently reconciled",
+      "Next-session adjusted close is an execution proxy, not an exchange-executable fill",
+      "Historical valuation/rates, earnings/cash-flow quality and full market breadth are unavailable in the first score prototype",
+      "Market confirmation is proxied by SPY and QQQ relative to SMA200",
+      "SGOV adjusted-close returns are used from 2020-06; before SGOV launch DTB3 annualized discount yield divided by 252 approximates cash yield",
+      "VOO/QQQ cross-source adjustment differences remain material on selected dates; no supplier splicing",
+      "Candidate data remain pending review and are not approved"
+    ],
+    "source_hashes_required": true
+  },
+  "strategy": {
+    "name": "ams_daily_dca_score",
+    "description": "Daily cash contributions are made to a reserve. A price/VIX score selects a target spend multiple; actual purchases are limited by available reserve. No leverage, borrowing or sales.",
+    "buy_rule": "At each completed session, compute the score from information available through that close; on the next session's adjusted close, spend min(reserve_cash, base_daily_contribution * mapped_multiple), subject to the same cumulative contribution budget.",
+    "sell_rule": "No sells; fractional shares are retained.",
+    "signal_time": "After completed regular-session close.",
+    "execution_time": "Next regular-session adjusted close proxy; exploratory only.",
+    "positioning": "Long-only fractional shares plus unspent cash reserve; daily contribution is fixed at $200 VOO and $100 QQQ; max target spend is 5x daily base, limited by accumulated reserve.",
+    "plain_language": {
+      "summary": "每天固定存入定投资金，模型决定从现金储备中拿出多少买入，不借钱、不融资、不卖出持仓。",
+      "buy": "根据上一交易日收盘后可见的趋势、回撤和恐慌程度确定下一交易日目标买入倍数。",
+      "sell": "本策略不卖出，持有份额长期累积。",
+      "execution": "信号在收盘后计算，下一交易日执行；本轮使用复权收盘价作为成交代理，因此只属于探索性研究。",
+      "position": "每天分别存入VOO 200美元、QQQ 100美元；未花资金留在现金储备，目标倍数最高5倍。"
+    }
+  },
+  "parameters": {
+    "trend_window": 200,
+    "vix_thresholds": [
+      18,
+      25,
+      30,
+      40
+    ],
+    "drawdown_thresholds": [
+      5,
+      10,
+      15,
+      20,
+      30
+    ],
+    "multiplier_map": {
+      "0-19": 0.5,
+      "20-34": 1,
+      "35-49": 1.5,
+      "50-64": 2,
+      "65-74": 3,
+      "75-84": 4,
+      "85-100": 5
+    },
+    "max_multiplier": 5,
+    "base_daily_contribution": {
+      "VOO": 200,
+      "QQQ": 100
+    },
+    "cost_bps_per_side": 5,
+    "score_components_available": [
+      "SMA200 deviation",
+      "52-week drawdown",
+      "VIX/VXN rolling 252-session percentile",
+      "SPY/QQQ SMA200 trend confirmation"
+    ],
+    "score_components_not_yet_available": [
+      "valuation and interest-rate history",
+      "earnings and cash-flow quality",
+      "historical market breadth"
+    ],
+    "drawdown_window": 252,
+    "volatility_percentile_lookback": 252,
+    "volatility_percentile_min_periods": 252,
+    "volatility_percentile_thresholds": [
+      50,
+      70,
+      85,
+      95
+    ],
+    "volatility_sources": {
+      "VOO": "VIX rolling 252-session percentile",
+      "QQQ": "VXN rolling 252-session percentile once 252 VXN observations are available; use VIX percentile before then"
+    },
+    "score_models": {
+      "fixed_1x": "daily contribution invested at 1x each executable session",
+      "drawdown_only": "drawdown score (0-25) multiplied by 4 before multiplier mapping",
+      "legacy_composite": "trend 25 + drawdown 25 + VIX absolute-level score 20 + SPY/QQQ SMA200 confirmation 15 + unavailable macro neutral placeholder 7.5",
+      "revised_composite_proxy": "trend 17.5 + drawdown 17.5 + VIX absolute-level score 15 + market confirmation 15 + unavailable valuation/rates placeholder 7.5 + unavailable earnings/cash-flow placeholder 10; effective maximum 82.5",
+      "revised_volatility_percentile_proxy": "trend 17.5 + drawdown 17.5 + rolling VIX/VXN percentile score 15 + market confirmation 15, normalized from available 65 points to 100; no unavailable-input placeholders"
+    },
+    "volatility_percentile_score_bins": [
+      {
+        "percentile": "<50",
+        "score": 0
+      },
+      {
+        "percentile": "50-<70",
+        "score": 5
+      },
+      {
+        "percentile": "70-<85",
+        "score": 10
+      },
+      {
+        "percentile": "85-<95",
+        "score": 15
+      },
+      {
+        "percentile": ">=95",
+        "score": 20
+      }
+    ]
+  },
+  "cost_scenarios_bps_per_side": [
+    5
+  ],
+  "initial_cash": 0,
+  "financing": "disabled",
+  "benchmark": "Fixed 1x daily contribution invested each session, same contribution schedule and same cumulative external budget.",
+  "reporting": {
+    "template_id": "exploratory_csv_v1",
+    "template_path": "backtest/report_templates",
+    "reuse_review": "Exploratory CSV/Markdown artifacts; formal interactive report deferred until candidate data approval and formal run validation."
+  },
+  "research": {
+    "stage": "exploratory",
+    "hypothesis": "A volatility percentile normalized across VIX and VXN may provide a more comparable fear signal for VOO and QQQ than fixed absolute VIX thresholds, while retaining the same contribution budget and cash-reserve constraints.",
+    "primary_metric": "Out-of-sample time-weighted CAGR and maximum drawdown, interpreted with XIRR, ending cash, invested capital, turnover and multiplier frequency.",
+    "selection_rule": "No parameter optimization in this exploratory comparison; compare the five predeclared models on identical contribution budgets and disclose unavailable inputs. Do not select a winner from full-history results.",
+    "validation_plan": "Run five predeclared models on frozen candidate snapshot 20261202T080025Z; verify independent cash/share/equity ledger and PyBroker replay. Then perform predeclared train-only model selection and rolling walk-forward, followed by a separately frozen holdout only after the model definitions and data are frozen. This experiment remains candidate_pending_review and cannot be promoted.",
+    "promotion_criteria": "Candidate data approved, exact dividend and cash-yield conventions reconciled, independent and PyBroker ledgers pass, formal run lifecycle and validation gates pass, and a predeclared walk-forward plus untouched locked holdout remains robust after costs.",
+    "rejection_conditions": "Reject or redesign if accounting fails, percentile mapping is unstable across windows, results depend on data-adjustment ambiguity, reserve cash is persistently idle without risk-adjusted benefit, or walk-forward results fail."
+  }
+}
