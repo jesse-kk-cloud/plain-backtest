@@ -52,7 +52,7 @@ for ticker in ["VIX", "VXN"]:
     frame = pd.read_csv(pd.io.common.BytesIO(raw))
     frame.columns = [str(c).strip().lower().replace(" ", "_") for c in frame.columns]
     date_col = next((c for c in frame.columns if c in ("date","trade_date")), None)
-    close_col = next((c for c in frame.columns if c in ("close","close_price")), None)
+    close_col = next((c for c in frame.columns if c in ("close","close_price") or c.endswith("_close")), None)
     if not date_col or not close_col:
         raise RuntimeError(f"{ticker} unexpected Cboe schema: {list(frame.columns)}")
     frame[date_col] = pd.to_datetime(frame[date_col], errors="coerce")
