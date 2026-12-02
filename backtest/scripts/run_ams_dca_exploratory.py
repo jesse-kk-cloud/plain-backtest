@@ -8,7 +8,7 @@ import pandas as pd
 ROOT=Path(__file__).resolve().parents[2]
 LATEST=json.loads((ROOT/"data/processed/updates/ams_market_data_shadow/latest.json").read_text())
 SNAP=ROOT/"data/processed/updates/ams_market_data_shadow"/LATEST["run_id"]
-OUT=ROOT/"backtest/experiments/TIM/TIM-v0.80__26-12-02__ams_daily_dca_score/runs/ams-model-comparison-20261202_v4"
+OUT=ROOT/"backtest/experiments/TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/runs/ams-model-comparison-20261202_v4"
 OUT.mkdir(parents=True,exist_ok=True)
 COST=0.0005
 
@@ -220,7 +220,7 @@ def main():
     }
     (OUT/"provenance.json").write_text(json.dumps(provenance,indent=2)+"\n")
     (OUT/"metrics.json").write_text(json.dumps(results,indent=2)+"\n")
-    summary={"run_id":"ams-exploratory-20261202-sgov-dtb3-v3","results":results,"provenance":provenance}
+    summary={"run_id":"ams-model-comparison-20261202-v4","results":results,"provenance":provenance}
     (OUT/"report.json").write_text(json.dumps(summary,indent=2)+"\n")
     print(json.dumps(summary,indent=2))
 
