@@ -1105,5 +1105,5 @@
 - 信号与成交：收盘后计算信号，下一交易日复权收盘价作为成交代理；5 bps 买入成本；现金收益采用 SGOV 总回报代理及 SGOV 上市前 DTB3 利率近似。
 - 初步结果：固定1倍与动态策略使用相同累计外部投入预算。动态策略降低了本轮历史最大回撤，但期末资产及年化收益均低于固定1倍；完整数字、逐日账户状态、订单、数据哈希及限制见运行报告。
 - 配置：[ams_daily_dca_score_v1](TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/experiment.json)
-- 运行报告：[ams-exploratory-20261202_sgov_dtb3_v3](TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/runs/ams-exploratory-20261202_sgov_dtb3_v3/report.md)
+- 运行报告：[四模型历史对照 v4](TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/runs/ams-model-comparison-20261202_v4/report.md) · [评分归一化敏感性](../../AMS_SCORE_NORMALIZATION_SENSITIVITY.md) · [候选数据审计](../../AMS_CANDIDATE_DATA_AUDIT_20261202T080025Z.md)
 <!-- END_EXPERIMENT -->
