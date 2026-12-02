@@ -22,6 +22,12 @@
 - 代表结果：CAGR —；Sharpe —；Max DD —；run `—`（unknown）。
 - 定义：[experiment.json](../TIM/TIM-v0.10__26-08-08__sma200_threshold_grid/experiment.json)
 
+### 起点 · TIM-v0.91 · AMS每日定投综合评分与现金储备探索
+
+- 策略：Daily cash contributions are made to a reserve. A price/VIX score selects a target spend multiple; actual purchases are limited by available reserve. No leverage, borrowing or sales.
+- 代表结果：CAGR —；Sharpe —；Max DD —；run `—`（unknown）。
+- 定义：[experiment.json](../TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/experiment.json)
+
 ### TIM-v0.10 → TIM-v0.20a.1 · QQQ 日内动态 SMA200 网格（2021–2025）
 
 - 关系：`evolves_to`

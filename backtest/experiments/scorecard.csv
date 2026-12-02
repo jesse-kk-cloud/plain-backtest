@@ -82,3 +82,4 @@ TIM,TIM-v0.70b.2,QQQ单周期StochRSI五年滚动漂移诊断,qqq_single_stochrs
 TIM,TIM-v0.90,AAPL双均线双窗口收益网格,aapl_dual_sma_two_window_grid_v1,exploratory,exploratory,,,AAPL,,,No normalized summary metric,,,,,,,,,,,,
 TIM,TIM-v0.90a.1,AAPL双均线双窗口持仓CAGR网格,aapl_dual_sma_holding_cagr_grid_v1,exploratory,exploratory,,,AAPL,,,No normalized summary metric,,,,,,,,,,,,
 TIM,TIM-v0.70b.3,QQQ单周期StochRSI年度CAGR冠军换参测试,qqq_single_stochrsi_annual_dynamic_oos_2011_2021_v1,exploratory,exploratory_walk_forward_parameter_schedule_test,,,QQQ,,,No normalized summary metric,,,,,,,,,,,,
+TIM,TIM-v0.91,AMS每日定投综合评分与现金储备探索,ams_daily_dca_score_v1,exploratory,exploratory,,,,,,No normalized summary metric,,,,,,,,,,,,
