@@ -4,6 +4,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
+from quantkit.stochrsi_scaled_pools import ScaledPoolResult, run_compiled_pybroker, compiled_daily_state
 
 ROOT=Path(__file__).resolve().parents[2]
 LATEST=json.loads((ROOT/"data/processed/updates/ams_market_data_shadow/latest.json").read_text())
@@ -88,38 +89,50 @@ def metrics(daily,base):
       "sharpe_zero_rf":round(float(ret.mean()/ret.std(ddof=1)*math.sqrt(252)),4) if len(ret)>1 and ret.std(ddof=1)>0 else None,
       "xirr_pct":round(xirr(flows,dates),4) if xirr(flows,dates) is not None else None,
       "buy_days":sum(x["buy_amount"]>0 for x in daily),
-      "mean_target_multiple":round(float(np.mean([x["multiple"] for x in daily])),4),
+      "mean_target_multiple":round(float(np.mean([x["multiple"] for x in daily if x["multiple"]>0])),4),
       "cash_days_pct":round(float(np.mean([x["cash"]>0 for x in daily]))*100,2)
     }
 
 def simulate(sym,base,px,scoreframe,cash_returns,dynamic):
-    cash=0.; shares=0.; units=0.; daily=[]; orders=[]
+    cash=0.; shares=0.; units=0.; daily=[]; orders=[]; contributions=[]
     prev_score=0
     for i,(date,row) in enumerate(px.iterrows()):
         price=float(row["adj_close"])
         if not np.isfinite(price) or price<=0: continue
-        if i>0: cash*=1+float(cash_returns.loc[date])
-        # Contribution is identical in every strategy; it is the only external cash flow.
+        if i>0:
+            interest=cash*float(cash_returns.loc[date])
+            cash+=interest
+            if abs(interest)>1e-12:
+                contributions.append({"date":date,"amount":interest,"reason":"cash_interest"})
         cash+=base
+        contributions.append({"date":date,"amount":base,"reason":"external_contribution"})
         if i==0:
             units=base/price
+            target=0.0  # no prior completed bar exists for a next-session fill
+            spend=0.0
         else:
             prev_eq=shares*price+cash-base
             nav_pre=prev_eq/units if units>0 else 1.
             units+=base/max(nav_pre,1e-12)
-        score=float(scoreframe.loc[date,"score"]) if date in scoreframe.index else 0.
-        target=(mult(prev_score) if i>0 else 1.) if dynamic else 1.
-        spend=min(cash,base*target)
+            score=float(scoreframe.loc[date,"score"]) if date in scoreframe.index else 0.
+            target=mult(prev_score) if dynamic else 1.0
+            spend=min(cash,base*target)
         if spend>0:
-            qty=spend/(price*(1+COST))
+            fill_price=price*(1+COST)
+            qty=spend/fill_price
             shares+=qty
             cash-=spend
-            orders.append({"date":str(date.date()),"signal_date":str(px.index[i-1].date()) if i>0 else None,"symbol":sym,"multiple":target,"score_used":prev_score,"price_adj_close":price,"cash_spent":spend,"shares_bought":qty,"fee_usd":spend* COST/(1+COST)})
+            orders.append({"date":str(date.date()),"signal_date":str(px.index[i-1].date()),"symbol":sym,
+              "type":"buy","multiple":target,"score_used":prev_score,"price_adj_close":price,
+              "fill_price":fill_price,"cash_spent":spend,"shares":qty,"shares_bought":qty,
+              "fee_usd":spend* COST/(1+COST)})
         equity=shares*price+cash
         nav=equity/units if units>0 else 1.
-        daily.append({"date":date,"symbol":sym,"cash":cash,"shares":shares,"equity":equity,"units":units,"nav":nav,"score":score,"multiple":target,"buy_amount":spend,"contribution":base})
-        prev_score=score
-    return daily,orders
+        daily.append({"date":date,"symbol":sym,"close":price,"cash":cash,"shares":shares,
+          "equity":equity,"units":units,"nav":nav,"score":float(scoreframe.loc[date,"score"]) if date in scoreframe.index else 0.,
+          "multiple":target,"buy_amount":spend,"contribution":base})
+        prev_score=float(scoreframe.loc[date,"score"]) if date in scoreframe.index else 0.
+    return daily,orders,contributions
 
 def reconcile_ledger(px,cash_returns,base,daily,orders):
     by_date={pd.Timestamp(o["date"]):o for o in orders}
@@ -147,6 +160,58 @@ def reconcile_ledger(px,cash_returns,base,daily,orders):
     if any(float(o["multiple"])>5 or float(o["multiple"])<0.5 for o in orders):
         raise AssertionError("target multiplier outside 0.5x–5x")
     return {"status":"passed","daily_rows_reconciled":len(daily),"orders_reconciled":len(orders),"tolerance":1e-6}
+
+def pybroker_replay_check(sym,px,daily,orders,contributions):
+    prepared=px.reset_index().copy()
+    prepared["symbol"]=sym
+    prepared["date"]=pd.to_datetime(prepared["date"])
+    prepared["close"]=prepared["adj_close"].astype(float)
+    prepared["open"]=prepared["close"]
+    prepared["high"]=prepared["close"]
+    prepared["low"]=prepared["close"]
+    reference=ScaledPoolResult(
+        daily=pd.DataFrame(daily),
+        orders=pd.DataFrame(orders),
+        trades=pd.DataFrame(),
+        contributions=pd.DataFrame(contributions),
+        events=pd.DataFrame(),
+    )
+    start=pd.Timestamp(prepared.iloc[1]["date"])
+    end=pd.Timestamp(prepared.iloc[-1]["date"])
+    broker,engine=run_compiled_pybroker(
+        prepared,reference,analysis_start=start,analysis_end=end,initial_cash=0.0
+    )
+    actual=compiled_daily_state(broker,engine,prepared,reference.contributions)
+    actual=actual[actual["date"].between(pd.Timestamp(prepared.iloc[0]["date"]),end)].reset_index(drop=True)
+    expected=pd.DataFrame(daily).copy()
+    expected["date"]=pd.to_datetime(expected["date"]).dt.normalize()
+    if len(actual)!=len(expected):
+        raise AssertionError(f"PyBroker/reference daily row count mismatch: {len(actual)} != {len(expected)}")
+    if not pd.to_datetime(actual["date"]).reset_index(drop=True).equals(expected["date"].reset_index(drop=True)):
+        raise AssertionError("PyBroker/reference daily dates differ")
+    diffs={}
+    for col in ("cash","shares","equity"):
+        delta=np.abs(actual[col].to_numpy(float)-expected[col].to_numpy(float))
+        diffs[f"max_abs_{col}_difference"]=float(delta.max()) if len(delta) else 0.0
+        if diffs[f"max_abs_{col}_difference"]>1e-6:
+            raise AssertionError(f"PyBroker/reference {col} mismatch: {diffs[f'max_abs_{col}_difference']}")
+    broker_orders=broker.orders.reset_index()
+    expected_orders=reference.orders.reset_index(drop=True)
+    if len(broker_orders)!=len(expected_orders):
+        raise AssertionError(f"PyBroker/reference order count mismatch: {len(broker_orders)} != {len(expected_orders)}")
+    if len(broker_orders):
+        if broker_orders["type"].tolist()!=expected_orders["type"].tolist():
+            raise AssertionError("PyBroker/reference order sides differ")
+        if pd.to_datetime(broker_orders["date"]).tolist()!=pd.to_datetime(expected_orders["date"]).tolist():
+            raise AssertionError("PyBroker/reference order dates differ")
+        for col in ("shares","fill_price"):
+            delta=np.abs(broker_orders[col].to_numpy(float)-expected_orders[col].to_numpy(float))
+            diffs[f"max_abs_order_{col}_difference"]=float(delta.max())
+            if diffs[f"max_abs_order_{col}_difference"]>1e-6:
+                raise AssertionError(f"PyBroker/reference order {col} mismatch")
+    return {"status":"passed","daily_rows_reconciled":len(actual),"orders_reconciled":len(broker_orders),
+      "tolerance":1e-6,**diffs}
+
 
 def main():
     spy=read("SPY"); qqq=read("QQQ"); vix=read("VIX"); sgov=read("SGOV"); dtb3=read("DTB3")
@@ -194,9 +259,10 @@ def main():
         }
         results[sym]={}
         for label,(model_score,dynamic) in models.items():
-            series,orders=simulate(sym,base,px,model_score,cash_returns,dynamic)
+            series,orders,contributions=simulate(sym,base,px,model_score,cash_returns,dynamic)
             check=reconcile_ledger(px,cash_returns,base,series,orders)
-            results[sym][label]={"metrics":metrics(series,base),"ledger_check":check}
+            broker_check=pybroker_replay_check(sym,px,series,orders,contributions)
+            results[sym][label]={"metrics":metrics(series,base),"ledger_check":check,"pybroker_ledger_check":broker_check}
             for row in series:
                 daily_out.append({"strategy":label,**{k:(str(v.date()) if k=="date" else v) for k,v in row.items()}})
             pd.DataFrame(orders).to_csv(OUT/f"{sym}_{label}_orders.csv",index=False)
@@ -207,7 +273,7 @@ def main():
       "snapshot":str(SNAP.relative_to(ROOT)),"snapshot_run_id":LATEST["run_id"],
       "source_hashes":{f"{s}.csv":sha(SNAP/f"{s}.csv") for s in ["VOO","QQQ","SPY","VIX","VXN","SGOV","DTB3"]},
       "adjustment":"Yahoo adj_close used as a total-return price proxy; exact cash dividend ledger not independently reconciled",
-      "execution":"next-session adjusted close proxy; not exchange-executable raw-price fill",
+      "execution":"next-session adjusted close proxy after the first-session warmup; not exchange-executable raw-price fill",
       "cost":"5 bps per buy notional, embedded in share quantity",
       "cash_interest":"SGOV adjusted-close daily total-return proxy from 2020-06 onward; before SGOV launch, DTB3 annualized discount yield divided by 252; exact cash yield ledger not reconciled",
       "external_contributions":"VOO $200 and QQQ $100 per trading session, identical between fixed and dynamic strategies",
