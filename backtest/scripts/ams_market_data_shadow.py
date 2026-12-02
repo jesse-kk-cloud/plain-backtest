@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch isolated AMS market-data candidates; never writes approved price data."""
+"""Fetch isolated AMS market-data candidates including SGOV; never writes approved price data."""
 from __future__ import annotations
 import hashlib, json, os
 from datetime import datetime, timezone
