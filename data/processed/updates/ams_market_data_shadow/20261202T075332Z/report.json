@@ -1,0 +1,70 @@
+{
+  "approved_data_mutated": false,
+  "assets": {
+    "QQQ": {
+      "bytes": 540981,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T075332Z/QQQ.csv",
+      "rows": 6976,
+      "sha256": "ca4ec4ac37c3a30da77efa3b90d70035e4e74d96a7160911f0c04263431fdc71",
+      "source": "Yahoo Finance chart via yfinance; candidate only",
+      "start": "1999-03-10"
+    },
+    "SGOV": {
+      "bytes": 127554,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T075332Z/SGOV.csv",
+      "rows": 1635,
+      "sha256": "a36bed6a4bbbc52293660869ce2ecee8be20d5538ffb5c0ae3825aeae3f59c97",
+      "source": "Yahoo Finance chart via yfinance; candidate only",
+      "start": "2020-06-01"
+    },
+    "SPY": {
+      "bytes": 642907,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T075332Z/SPY.csv",
+      "rows": 8518,
+      "sha256": "48d2cc08dafca94f68ee74619f2d3afc1764a5126a3b43e99cdc0c1acb7e4955",
+      "source": "Yahoo Finance chart via yfinance; candidate only",
+      "start": "1993-01-29"
+    },
+    "VOO": {
+      "bytes": 315432,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T075332Z/VOO.csv",
+      "rows": 4082,
+      "sha256": "fc2fb5bb29f7f5f5ee2eacd770bbbbe0dd07a5877d8402122b2a9430be471f3a",
+      "source": "Yahoo Finance chart via yfinance; candidate only",
+      "start": "2010-09-09"
+    }
+  },
+  "generated_at_utc": "2026-12-02T07:53:35.594339+00:00",
+  "limitations": [
+    "Yahoo Finance data are independent candidate observations, not promoted or substituted into approved history.",
+    "Adjusted Close is retained separately; exact cash-dividend ledger and adjustment methodology require reconciliation.",
+    "Cboe index CSVs are raw archived and normalized with source hashes; no automatic approval.",
+    "VOO anomalies must be compared field-by-field; no rows or values are silently repaired."
+  ],
+  "schema_version": 1,
+  "status": "candidate_pending_review",
+  "volatility_indices": {
+    "VIX": {
+      "bytes": 157415,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T075332Z/VIX.csv",
+      "rows": 9328,
+      "sha256": "58a1de3165dbb4a581f6922352d48fc9afbf885de20929acd4bc4bf1efd6c2bb",
+      "source": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+      "start": "1990-01-02"
+    },
+    "VXN": {
+      "bytes": 73156,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T075332Z/VXN.csv",
+      "rows": 4333,
+      "sha256": "6624a480a3b664750121fb552bc2882df15b7df97942edd59afa85fba32d6318",
+      "source": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VXN_History.csv",
+      "start": "2009-09-14"
+    }
+  }
+}
