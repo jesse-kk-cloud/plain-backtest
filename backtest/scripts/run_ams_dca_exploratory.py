@@ -1,5 +1,5 @@
 from __future__ import annotations
-import csv, hashlib, json, math
+import csv, hashlib, json, math, os
 from pathlib import Path
 from datetime import datetime, timezone
 import numpy as np
@@ -8,7 +8,8 @@ import pandas as pd
 ROOT=Path(__file__).resolve().parents[2]
 LATEST=json.loads((ROOT/"data/processed/updates/ams_market_data_shadow/latest.json").read_text())
 SNAP=ROOT/"data/processed/updates/ams_market_data_shadow"/LATEST["run_id"]
-OUT=ROOT/"backtest/experiments/TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/runs/ams-model-comparison-20261202_v4"
+RUN_ID=os.environ.get("AMS_RUN_ID") or f"ams-model-comparison-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+OUT=ROOT/"backtest/experiments/TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/runs"/RUN_ID
 OUT.mkdir(parents=True,exist_ok=True)
 COST=0.0005
 
@@ -202,7 +203,7 @@ def main():
         score.assign(date=score.index.strftime("%Y-%m-%d")).to_csv(OUT/f"{sym}_daily_score.csv",index=False)
     pd.DataFrame(daily_out).to_csv(OUT/"daily_account_state.csv",index=False)
     provenance={
-      "run_id":"ams-model-comparison-20261202-v4","stage":"exploratory","status":"candidate_pending_review",
+      "run_id":RUN_ID,"stage":"exploratory","status":"candidate_pending_review",
       "snapshot":str(SNAP.relative_to(ROOT)),"snapshot_run_id":LATEST["run_id"],
       "source_hashes":{f"{s}.csv":sha(SNAP/f"{s}.csv") for s in ["VOO","QQQ","SPY","VIX","VXN","SGOV","DTB3"]},
       "adjustment":"Yahoo adj_close used as a total-return price proxy; exact cash dividend ledger not independently reconciled",
@@ -220,7 +221,7 @@ def main():
     }
     (OUT/"provenance.json").write_text(json.dumps(provenance,indent=2)+"\n")
     (OUT/"metrics.json").write_text(json.dumps(results,indent=2)+"\n")
-    summary={"run_id":"ams-model-comparison-20261202-v4","results":results,"provenance":provenance}
+    summary={"run_id":RUN_ID,"results":results,"provenance":provenance}
     (OUT/"report.json").write_text(json.dumps(summary,indent=2)+"\n")
     print(json.dumps(summary,indent=2))
 
