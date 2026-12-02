@@ -87,3 +87,5 @@ pointer.write_text(json.dumps(latest, indent=2)+"\n", encoding="utf-8")
 print(json.dumps({"run_id":STAMP,"assets":{k:(v["rows"],v["start"],v["end"]) for k,v in assets.items()},
                   "indices":{k:(v["rows"],v["start"],v["end"]) for k,v in indices.items()},
                   "approved_data_mutated":False}, indent=2))
+
+# Trigger isolated shadow intake after workflow registration.
