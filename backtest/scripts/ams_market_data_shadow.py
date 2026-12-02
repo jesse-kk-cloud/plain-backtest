@@ -25,7 +25,7 @@ def fetch_url(url: str) -> bytes:
         return response.read()
 
 assets = {}
-for ticker in ["QQQ", "SPY", "VOO"]:
+for ticker in ["QQQ", "SPY", "VOO", "SGOV"]:
     frame = yf.download(ticker, period="max", auto_adjust=False, actions=True, progress=False, threads=False)
     if frame.empty:
         raise RuntimeError(f"Yahoo Finance returned no rows for {ticker}")
