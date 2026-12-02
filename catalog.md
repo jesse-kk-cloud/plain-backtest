@@ -70,6 +70,8 @@ plainbacktest/
     │   ├── build_research_catalog.py               # 同步登记册、台账、总/分策略演化史和分叉图。
     │   ├── audit_workspace.py                      # 审计目录、命名、谱系、run 和 worktree 契约。
     │   ├── data_update.py                          # 数据状态、影子更新、购买接收和 S&P/Nasdaq 候选审计入口。
+    │   ├── ams_market_data_shadow.py                # VOO/QQQ/SPY/SGOV、VIX/VXN 与 DTB3 候选行情隔离采集。
+    │   └── run_ams_dca_exploratory.py               # AMS 每日定投现金储备探索性模拟与独立账本复核。
     │   └── validate_run.py                         # 账本、哈希、测试、策略卡和浏览器最终门禁。
     ├── tests/                                      # 按工程职责和三条策略物理分类的自动测试。
     │   ├── core/                                   # 核心账本、成交与公共接口。
