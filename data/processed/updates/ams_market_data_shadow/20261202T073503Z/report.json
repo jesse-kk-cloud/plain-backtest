@@ -1,0 +1,61 @@
+{
+  "approved_data_mutated": false,
+  "assets": {
+    "QQQ": {
+      "bytes": 540954,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T073503Z/QQQ.csv",
+      "rows": 6976,
+      "sha256": "f9e354a677b7f509410d2eda2ed56938dd54c6079a1c42c56466817640e1d643",
+      "source": "Yahoo Finance chart via yfinance; candidate only",
+      "start": "1999-03-10"
+    },
+    "SPY": {
+      "bytes": 642966,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T073503Z/SPY.csv",
+      "rows": 8518,
+      "sha256": "77582fb2cc1d0e800dc4ee9c7c059979cc80237fb3fae9557b3b770c6d0167a4",
+      "source": "Yahoo Finance chart via yfinance; candidate only",
+      "start": "1993-01-29"
+    },
+    "VOO": {
+      "bytes": 315442,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T073503Z/VOO.csv",
+      "rows": 4082,
+      "sha256": "710bac92d57775f9b7d8b3254355e245274be67cda32c05ad25a290ad134b1d9",
+      "source": "Yahoo Finance chart via yfinance; candidate only",
+      "start": "2010-09-09"
+    }
+  },
+  "generated_at_utc": "2026-12-02T07:35:05.085616+00:00",
+  "limitations": [
+    "Yahoo Finance data are independent candidate observations, not promoted or substituted into approved history.",
+    "Adjusted Close is retained separately; exact cash-dividend ledger and adjustment methodology require reconciliation.",
+    "Cboe index CSVs are raw archived and normalized with source hashes; no automatic approval.",
+    "VOO anomalies must be compared field-by-field; no rows or values are silently repaired."
+  ],
+  "schema_version": 1,
+  "status": "candidate_pending_review",
+  "volatility_indices": {
+    "VIX": {
+      "bytes": 157415,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T073503Z/VIX.csv",
+      "rows": 9328,
+      "sha256": "58a1de3165dbb4a581f6922352d48fc9afbf885de20929acd4bc4bf1efd6c2bb",
+      "source": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+      "start": "1990-01-02"
+    },
+    "VXN": {
+      "bytes": 73156,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T073503Z/VXN.csv",
+      "rows": 4333,
+      "sha256": "6624a480a3b664750121fb552bc2882df15b7df97942edd59afa85fba32d6318",
+      "source": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VXN_History.csv",
+      "start": "2009-09-14"
+    }
+  }
+}
