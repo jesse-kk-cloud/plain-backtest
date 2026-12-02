@@ -1,0 +1,37 @@
+name: AMS research project checks
+on:
+  push:
+    branches: [ams-backtest-research]
+    paths:
+      - "backtest/experiments/TIM/TIM-v0.80__26-12-02__ams_daily_dca_score/**"
+      - "backtest/experiments/lineage.json"
+      - "backtest/experiments/index.md"
+      - "backtest/scripts/run_ams_dca_exploratory.py"
+      - "backtest/quantkit/**"
+      - "backtest/tests/**"
+      - ".github/workflows/ams-research-checks.yml"
+permissions:
+  contents: read
+concurrency:
+  group: ams-research-validation
+  cancel-in-progress: false
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ams-backtest-research
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "backtest/requirements.lock"
+      - name: Install pinned project environment
+        run: python -m pip install -r backtest/requirements.lock
+      - name: Check dependency consistency
+        run: python -m pip check
+      - name: Run complete project test suite
+        working-directory: backtest
+        run: python -m unittest discover -s tests -t . -v
