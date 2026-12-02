@@ -3028,6 +3028,30 @@
   - `parameters.year_boundary_policy`：`"<未设置>"` → `"carry cash/shares unchanged; calculate both prior and current StochRSI state with the new application's period; no forced order"`
   - ……另有 12 项，完整定义见父子 `experiment.json`。
 
+### TIM-v0.91 → TIM-v0.92 · AMS VIX/VXN分位数波动评分探索
+
+- 关系：`adds_vix_vxn_percentile`
+- 为什么改：The prior prototype used absolute VIX levels for QQQ as well as VOO. VXN is available in the same frozen snapshot and captures Nasdaq option-implied volatility more directly; percentile normalization also avoids treating VIX and VXN absolute levels as interchangeable.
+- 策略修改：Add VIX/VXN rolling 252-session percentile scoring and a normalized available-input composite; retain the four earlier strategies as comparators and keep the candidate data pending review.
+- 修改前：CAGR —；Sharpe —；Max DD —；run `—`（unknown）。
+- 修改后：CAGR —；Sharpe —；Max DD —；run `—`（unknown）。
+- 定义：[父实验](TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/experiment.json) · [子实验](TIM/TIM-v0.92__26-12-02__ams_vix_vxn_percentile_dca/experiment.json)
+- 自动配置差异：
+
+  - `parameters.drawdown_window`：`"<未设置>"` → `252`
+  - `parameters.score_components_available`：`["SMA200 deviation","52-week drawdown","VIX level","SPY/QQQ trend confirmation"]` → `["SMA200 deviation","52-week drawdown","VIX/VXN rolling 252-session percentile","SPY/QQQ SMA200 trend confirmation"]`
+  - `parameters.score_models.drawdown_only`：`"<未设置>"` → `"drawdown score (0-25) multiplied by 4 before multiplier mapping"`
+  - `parameters.score_models.fixed_1x`：`"<未设置>"` → `"daily contribution invested at 1x each executable session"`
+  - `parameters.score_models.legacy_composite`：`"<未设置>"` → `"trend 25 + drawdown 25 + VIX absolute-level score 20 + SPY/QQQ SMA200 confirmation 15 + unavailable macro neutral placeholder 7.5"`
+  - `parameters.score_models.revised_composite_proxy`：`"<未设置>"` → `"trend 17.5 + drawdown 17.5 + VIX absolute-level score 15 + market confirmation 15 + unavailable valuation/rates placeholder 7.5 + unavailable earnings/cash-flow placeholder 10; e…`
+  - `parameters.score_models.revised_volatility_percentile_proxy`：`"<未设置>"` → `"trend 17.5 + drawdown 17.5 + rolling VIX/VXN percentile score 15 + market confirmation 15, normalized from available 65 points to 100; no unavailable-input placeholders"`
+  - `parameters.volatility_percentile_lookback`：`"<未设置>"` → `252`
+  - `parameters.volatility_percentile_min_periods`：`"<未设置>"` → `252`
+  - `parameters.volatility_percentile_score_bins`：`"<未设置>"` → `[{"percentile":"<50","score":0},{"percentile":"50-<70","score":5},{"percentile":"70-<85","score":10},{"percentile":"85-<95","score":15},{"percentile":">=95","score":20}]`
+  - `parameters.volatility_percentile_thresholds`：`"<未设置>"` → `[50,70,85,95]`
+  - `parameters.volatility_sources.QQQ`：`"<未设置>"` → `"VXN rolling 252-session percentile once 252 VXN observations are available; use VIX percentile before then"`
+  - `parameters.volatility_sources.VOO`：`"<未设置>"` → `"VIX rolling 252-session percentile"`
+
 ## 跨策略输入
 
 这里记录一个策略流派向另一个流派提供候选池、数据边界或机制假设的关系；节点仍只归属一个主策略。
