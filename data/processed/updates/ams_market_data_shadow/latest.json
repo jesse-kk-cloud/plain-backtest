@@ -1,6 +1,6 @@
 {
-  "run_id": "20261202T075332Z",
-  "report": "data/processed/updates/ams_market_data_shadow/20261202T075332Z/report.json",
-  "sha256": "790903d799ae359da6d89a87e6e8fa38742e5b7ece2e3d2fc5039c517e5b0052",
+  "run_id": "20261202T080025Z",
+  "report": "data/processed/updates/ams_market_data_shadow/20261202T080025Z/report.json",
+  "sha256": "671c13eb493b261584864a5d115533c68c7f17e6a866c04dc6db67b642091691",
   "status": "candidate_pending_review"
 }

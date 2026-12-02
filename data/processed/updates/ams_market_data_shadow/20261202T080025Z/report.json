@@ -1,0 +1,81 @@
+{
+  "approved_data_mutated": false,
+  "assets": {
+    "QQQ": {
+      "bytes": 540932,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T080025Z/QQQ.csv",
+      "rows": 6976,
+      "sha256": "825c927e08027c7ccec022559e84cf1dd0869ce069c51c0780211cac574a6553",
+      "source": "Yahoo Finance chart via yfinance; candidate only",
+      "start": "1999-03-10"
+    },
+    "SGOV": {
+      "bytes": 127556,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T080025Z/SGOV.csv",
+      "rows": 1635,
+      "sha256": "fd79915be7c7617e5b638507e33ac93eefab05146d5410192399a494225f9908",
+      "source": "Yahoo Finance chart via yfinance; candidate only",
+      "start": "2020-06-01"
+    },
+    "SPY": {
+      "bytes": 642935,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T080025Z/SPY.csv",
+      "rows": 8518,
+      "sha256": "c96c5ff2a068c53b346ee332daec8aad20bbb8890149d765e07b1cdca1b8a7e8",
+      "source": "Yahoo Finance chart via yfinance; candidate only",
+      "start": "1993-01-29"
+    },
+    "VOO": {
+      "bytes": 315502,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T080025Z/VOO.csv",
+      "rows": 4082,
+      "sha256": "f39dbe108c7b3ed4dc3c09c091ec80f64ab03087049823c9921d02eaa82c118a",
+      "source": "Yahoo Finance chart via yfinance; candidate only",
+      "start": "2010-09-09"
+    }
+  },
+  "generated_at_utc": "2026-12-02T08:00:27.910863+00:00",
+  "interest_rates": {
+    "DTB3": {
+      "bytes": 289769,
+      "end": "2026-11-30",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T080025Z/DTB3.csv",
+      "rows": 18218,
+      "sha256": "ddbb701242ee5df4b4e82f0c74e6d49fa4bf51bf6f7723c6c6470ca3c891d7da",
+      "source": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTB3",
+      "start": "1954-01-04"
+    }
+  },
+  "limitations": [
+    "Yahoo Finance data are independent candidate observations, not promoted or substituted into approved history.",
+    "Adjusted Close is retained separately; exact cash-dividend ledger and adjustment methodology require reconciliation.",
+    "Cboe index CSVs are raw archived and normalized with source hashes; no automatic approval.",
+    "VOO anomalies must be compared field-by-field; no rows or values are silently repaired."
+  ],
+  "schema_version": 1,
+  "status": "candidate_pending_review",
+  "volatility_indices": {
+    "VIX": {
+      "bytes": 157415,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T080025Z/VIX.csv",
+      "rows": 9328,
+      "sha256": "58a1de3165dbb4a581f6922352d48fc9afbf885de20929acd4bc4bf1efd6c2bb",
+      "source": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+      "start": "1990-01-02"
+    },
+    "VXN": {
+      "bytes": 73156,
+      "end": "2026-12-01",
+      "path": "data/processed/updates/ams_market_data_shadow/20261202T080025Z/VXN.csv",
+      "rows": 4333,
+      "sha256": "6624a480a3b664750121fb552bc2882df15b7df97942edd59afa85fba32d6318",
+      "source": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VXN_History.csv",
+      "start": "2009-09-14"
+    }
+  }
+}
