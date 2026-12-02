@@ -6,7 +6,7 @@ on:
       - "backtest/scripts/run_ams_dca_exploratory.py"
       - "backtest/experiments/TIM/TIM-v0.92__26-12-02__ams_vix_vxn_percentile_dca/experiment.json"
 concurrency:
-  group: ams-research-branch-writes
+  group: ams-research-dca-write
   cancel-in-progress: false
 permissions:
   contents: write
@@ -35,5 +35,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f "backtest/experiments/TIM/TIM-v0.92__26-12-02__ams_vix_vxn_percentile_dca/runs/$AMS_RUN_ID"
           git diff --cached --quiet || git commit -m "Record AMS VIX VXN percentile run $AMS_RUN_ID"
-          git pull --rebase origin ams-backtest-research
-          git push origin ams-backtest-research
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin ams-backtest-research
+            if git push origin ams-backtest-research; then exit 0; fi
+            sleep 2
+          done
+          exit 1
