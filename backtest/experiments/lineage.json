@@ -692,9 +692,9 @@
     {
       "experiment_id": "ams_daily_dca_score_v1",
       "program_id": "market_timing_hedge",
-      "display_code": "TIM-v0.80",
+      "display_code": "TIM-v0.91",
       "display_name": "AMS每日定投综合评分与现金储备探索",
-      "headline_metric_path": "runs/ams-exploratory-20261202_sgov_dtb3_v3/report.json",
+      "headline_metric_path": "runs/ams-model-comparison-20261202_v4/report.json",
       "created_on": "2026-12-02",
       "parents": [
         {
