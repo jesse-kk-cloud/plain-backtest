@@ -31,6 +31,8 @@ MULTIPLIER_MAP=PARAMS["multiplier_map"]
 VOL_LOOKBACK=int(PARAMS.get("volatility_percentile_lookback",252))
 VOL_MIN_PERIODS=int(PARAMS.get("volatility_percentile_min_periods",252))
 VOL_PERCENTILE_THRESHOLDS=[float(x)/100.0 for x in PARAMS.get("volatility_percentile_thresholds",[50,70,85,95])]
+TREND_MISSING_SCORE=float(PARAMS.get("trend_missing_score",12))
+MARKET_MISSING_SCORE=float(PARAMS.get("market_confirmation_missing_score",7.5))
 
 def sha(p):
     h=hashlib.sha256()
@@ -263,7 +265,9 @@ def main():
         dd=close/peak-1
         m=market.reindex(ix).ffill()
         ms=((m["spy"]<m["spy_sma"]).fillna(False).astype(int)+(m["qqq"]<m["qqq_sma"]).fillna(False).astype(int))
-        breadth=np.select([ms==2,ms==1],[15,7.5],default=0)
+        breadth=pd.Series(np.select([ms==2,ms==1],[15,7.5],default=0),index=ix,dtype=float)
+        both_sma_available=m["spy_sma"].notna() & m["qqq_sma"].notna()
+        breadth.loc[~both_sma_available]=MARKET_MISSING_SCORE
         v=m["vix"].fillna(15)
         vix_percentile=rolling_percentile(m["vix"])
         vxn_series=vxn["close"].reindex(ix).ffill()
@@ -274,7 +278,7 @@ def main():
         else:
             vol_percentile=vix_percentile
         score=pd.DataFrame(index=ix)
-        score["trend"]=((close/sma)-1).apply(lambda x:trend_score(x) if np.isfinite(x) else 0)
+        score["trend"]=((close/sma)-1).apply(lambda x:trend_score(x) if np.isfinite(x) else TREND_MISSING_SCORE)
         score["drawdown"]=dd.apply(dd_score)
         score["vix"]=v.apply(vix_score)
         score["volatility_percentile"]=vol_percentile
