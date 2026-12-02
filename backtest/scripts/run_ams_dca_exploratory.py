@@ -451,7 +451,7 @@ def main():
     report_lines += ["","## V2 four-layer model status","",
       "The proposed 30/45/15/10 four-layer V2 is not tested in this run. Historical valuation, earnings/cash-flow quality and full market breadth are unavailable; layer weights without fully specified historical inputs and scoring rules are not a backtestable model.",
       "The retrospective walk-forward is diagnostic only; future observations after 2026-12-01 remain reserved for prospective paper validation."]
-    (OUT/"report.md").write_text("\\n".join(report_lines)+"\\n",encoding="utf-8")
+    (OUT/"report.md").write_text("\n".join(report_lines)+"\n",encoding="utf-8")
     artifacts={}
     for artifact in sorted(OUT.rglob("*")):
       if artifact.is_file() and artifact.name!="artifact_manifest.json":
