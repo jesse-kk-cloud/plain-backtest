@@ -13,8 +13,9 @@ DEFAULT_EXPERIMENT_PATH="backtest/experiments/TIM/TIM-v0.91__26-12-02__ams_daily
 EXP_DIR=(ROOT/os.environ.get("AMS_EXPERIMENT_PATH",DEFAULT_EXPERIMENT_PATH)).resolve()
 CONFIG=json.loads((EXP_DIR/"experiment.json").read_text())
 PARAMS=CONFIG["parameters"]
-LATEST=json.loads((ROOT/"data/processed/updates/ams_market_data_shadow/latest.json").read_text())
-SNAP=ROOT/"data/processed/updates/ams_market_data_shadow"/LATEST["run_id"]
+SNAP=ROOT/CONFIG["data_policy"]["snapshot"]
+SNAPSHOT_RUN_ID=CONFIG["data_policy"]["snapshot_run_id"]
+EXPECTED_SOURCE_HASHES=CONFIG["data_policy"]["source_hashes"]
 RUN_ID=os.environ.get("AMS_RUN_ID") or f"ams-model-comparison-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
 OUT=EXP_DIR/"runs"/RUN_ID
 OUT.mkdir(parents=True,exist_ok=True)
@@ -234,12 +235,21 @@ def pybroker_replay_check(sym,px,daily,orders,contributions):
 
 
 def main():
-    spy=read("SPY"); qqq=read("QQQ"); vix=read("VIX"); sgov=read("SGOV"); dtb3=read("DTB3")
+    if not SNAP.is_dir():
+        raise FileNotFoundError(f"Pinned candidate snapshot is missing: {SNAP}")
+    required_files={"VOO.csv","QQQ.csv","SPY.csv","VIX.csv","VXN.csv","SGOV.csv","DTB3.csv"}
+    if set(EXPECTED_SOURCE_HASHES)!=required_files:
+        raise ValueError("Pinned source hash manifest does not contain the exact seven required files")
+    for filename,expected_hash in EXPECTED_SOURCE_HASHES.items():
+        source_path=SNAP/filename
+        if not source_path.is_file() or sha(source_path)!=expected_hash:
+            raise RuntimeError(f"Pinned candidate source hash mismatch: {filename}")
+    spy=read("SPY"); qqq=read("QQQ"); vix=read("VIX"); vxn=read("VXN"); sgov=read("SGOV"); dtb3=read("DTB3")
     market=pd.DataFrame(index=spy.index.union(qqq.index).sort_values())
     market["spy"]=spy["adj_close"].reindex(market.index).ffill()
     market["qqq"]=qqq["adj_close"].reindex(market.index).ffill()
-    market["spy_sma"]=market["spy"].rolling(200,min_periods=200).mean()
-    market["qqq_sma"]=market["qqq"].rolling(200,min_periods=200).mean()
+    market["spy_sma"]=market["spy"].rolling(SMA_WINDOW,min_periods=SMA_WINDOW).mean()
+    market["qqq_sma"]=market["qqq"].rolling(SMA_WINDOW,min_periods=SMA_WINDOW).mean()
     market["vix"]=vix["close"].reindex(market.index).ffill()
     results={}
     daily_out=[]
@@ -304,7 +314,7 @@ def main():
     pd.DataFrame(daily_out).to_csv(OUT/"daily_account_state.csv",index=False)
     provenance={
       "run_id":RUN_ID,"stage":"exploratory","status":"candidate_pending_review",
-      "snapshot":str(SNAP.relative_to(ROOT)),"snapshot_run_id":LATEST["run_id"],
+      "snapshot":str(SNAP.relative_to(ROOT)),"snapshot_run_id":SNAPSHOT_RUN_ID,
       "source_hashes":{f"{s}.csv":sha(SNAP/f"{s}.csv") for s in ["VOO","QQQ","SPY","VIX","VXN","SGOV","DTB3"]},
       "adjustment":"Yahoo adj_close used as a total-return price proxy; exact cash dividend ledger not independently reconciled",
       "execution":"next-session adjusted close proxy after the first-session warmup; not exchange-executable raw-price fill",
