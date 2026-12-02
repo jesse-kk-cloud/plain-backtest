@@ -22,9 +22,20 @@
       "Market confirmation is proxied by SPY and QQQ relative to SMA200",
       "SGOV adjusted-close returns are used from 2020-06; before SGOV launch DTB3 annualized discount yield divided by 252 approximates cash yield",
       "VOO/QQQ cross-source adjustment differences remain material on selected dates; no supplier splicing",
-      "Candidate data remain pending review and are not approved"
+      "Candidate data remain pending review and are not approved",
+      "Snapshot is pinned by exact run ID and SHA-256; the runner refuses a hash mismatch"
     ],
-    "source_hashes_required": true
+    "source_hashes_required": true,
+    "snapshot_run_id": "20261202T080025Z",
+    "source_hashes": {
+      "VOO.csv": "f39dbe108c7b3ed4dc3c09c091ec80f64ab03087049823c9921d02eaa82c118a",
+      "QQQ.csv": "825c927e08027c7ccec022559e84cf1dd0869ce069c51c0780211cac574a6553",
+      "SPY.csv": "c96c5ff2a068c53b346ee332daec8aad20bbb8890149d765e07b1cdca1b8a7e8",
+      "VIX.csv": "58a1de3165dbb4a581f6922352d48fc9afbf885de20929acd4bc4bf1efd6c2bb",
+      "VXN.csv": "6624a480a3b664750121fb552bc2882df15b7df97942edd59afa85fba32d6318",
+      "SGOV.csv": "fd79915be7c7617e5b638507e33ac93eefab05146d5410192399a494225f9908",
+      "DTB3.csv": "ddbb701242ee5df4b4e82f0c74e6d49fa4bf51bf6f7723c6c6470ca3c891d7da"
+    }
   },
   "strategy": {
     "name": "ams_daily_dca_score",
