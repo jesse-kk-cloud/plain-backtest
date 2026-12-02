@@ -688,6 +688,22 @@
       "display_name": "QQQ单周期StochRSI年度CAGR冠军换参测试",
       "headline_metric_path": "primary_metrics/DYNAMIC_CAGR",
       "created_on": "2026-08-30"
+    },
+    {
+      "experiment_id": "ams_daily_dca_score_v1",
+      "program_id": "market_timing_hedge",
+      "display_code": "TIM-v0.80",
+      "display_name": "AMS每日定投综合评分与现金储备探索",
+      "headline_metric_path": "VOO/QQQ/exploratory",
+      "created_on": "2026-12-02",
+      "parents": [
+        {
+          "experiment_id": "sma200_threshold_grid_v1",
+          "relation": "methodological_reference",
+          "rationale": "Existing TIM research provides tested close-confirmed signal and next-bar execution conventions, but its all-in/all-out strategy is not the AMS contribution strategy.",
+          "change_summary": "Replace full-position timing with daily fixed external contributions, a reserve-funded 0.5x–5x spend target, no selling, and separate VOO/QQQ ledgers."
+        }
+      ]
     }
   ],
   "edges": [
