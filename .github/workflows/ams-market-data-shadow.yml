@@ -31,6 +31,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/processed/updates/ams_market_data_shadow
+          git add -f data/processed/updates/ams_market_data_shadow
           git commit -m "Add AMS market data shadow candidate snapshot"
           git push origin ams-backtest-research
