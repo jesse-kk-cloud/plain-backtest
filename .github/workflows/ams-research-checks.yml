@@ -13,7 +13,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ams-research-branch-writes
+  group: ams-research-catalog-write
   cancel-in-progress: false
 jobs:
   checks:
@@ -45,5 +45,9 @@ jobs:
           git status --short
           git add -A
           git diff --cached --quiet || git commit -m "Rebuild AMS research catalog after experiment update"
-          git pull --rebase origin ams-backtest-research
-          git push origin ams-backtest-research
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin ams-backtest-research
+            if git push origin ams-backtest-research; then exit 0; fi
+            sleep 2
+          done
+          exit 1
