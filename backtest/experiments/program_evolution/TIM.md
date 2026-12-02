@@ -1932,12 +1932,15 @@
 - 自动配置差异：
 
   - `parameters.drawdown_window`：`"<未设置>"` → `252`
+  - `parameters.market_confirmation_missing_score`：`"<未设置>"` → `7.5`
+  - `parameters.missing_data_policy`：`"<未设置>"` → `"When SMA200 is not yet available, assign a neutral trend score of 12/25; when either SPY or QQQ SMA200 is unavailable, assign neutral market-confirmation score 7.5/15 rather than…`
   - `parameters.score_components_available`：`["SMA200 deviation","52-week drawdown","VIX level","SPY/QQQ trend confirmation"]` → `["SMA200 deviation","52-week drawdown","VIX/VXN rolling 252-session percentile","SPY/QQQ SMA200 trend confirmation"]`
   - `parameters.score_models.drawdown_only`：`"<未设置>"` → `"drawdown score (0-25) multiplied by 4 before multiplier mapping"`
   - `parameters.score_models.fixed_1x`：`"<未设置>"` → `"daily contribution invested at 1x each executable session"`
   - `parameters.score_models.legacy_composite`：`"<未设置>"` → `"trend 25 + drawdown 25 + VIX absolute-level score 20 + SPY/QQQ SMA200 confirmation 15 + unavailable macro neutral placeholder 7.5"`
   - `parameters.score_models.revised_composite_proxy`：`"<未设置>"` → `"trend 17.5 + drawdown 17.5 + VIX absolute-level score 15 + market confirmation 15 + unavailable valuation/rates placeholder 7.5 + unavailable earnings/cash-flow placeholder 10; e…`
   - `parameters.score_models.revised_volatility_percentile_proxy`：`"<未设置>"` → `"trend 17.5 + drawdown 17.5 + rolling VIX/VXN percentile score 15 + market confirmation 15, normalized from available 65 points to 100; no unavailable-input placeholders"`
+  - `parameters.trend_missing_score`：`"<未设置>"` → `12`
   - `parameters.volatility_percentile_lookback`：`"<未设置>"` → `252`
   - `parameters.volatility_percentile_min_periods`：`"<未设置>"` → `252`
   - `parameters.volatility_percentile_score_bins`：`"<未设置>"` → `[{"percentile":"<50","score":0},{"percentile":"50-<70","score":5},{"percentile":"70-<85","score":10},{"percentile":"85-<95","score":15},{"percentile":">=95","score":20}]`
