@@ -6,8 +6,9 @@ import numpy as np
 import pandas as pd
 
 ROOT=Path(__file__).resolve().parents[2]
-SNAP=ROOT/"data/processed/updates/ams_market_data_shadow/20261202T073503Z"
-OUT=ROOT/"backtest/experiments/TIM/TIM-v0.80__26-12-02__ams_daily_dca_score/runs/ams-exploratory-20261202"
+LATEST=json.loads((ROOT/"data/processed/updates/ams_market_data_shadow/latest.json").read_text())
+SNAP=ROOT/"data/processed/updates/ams_market_data_shadow"/LATEST["run_id"]
+OUT=ROOT/"backtest/experiments/TIM/TIM-v0.80__26-12-02__ams_daily_dca_score/runs/ams-exploratory-20261202_sgov"
 OUT.mkdir(parents=True,exist_ok=True)
 COST=0.0005
 
@@ -90,12 +91,13 @@ def metrics(daily,base):
       "cash_days_pct":round(float(np.mean([x["cash"]>0 for x in daily]))*100,2)
     }
 
-def simulate(sym,base,px,scoreframe,dynamic):
+def simulate(sym,base,px,scoreframe,cash_returns,dynamic):
     cash=0.; shares=0.; units=0.; daily=[]; orders=[]
     prev_score=0
     for i,(date,row) in enumerate(px.iterrows()):
         price=float(row["adj_close"])
         if not np.isfinite(price) or price<=0: continue
+        if i>0: cash*=1+float(cash_returns.loc[date])
         # Contribution is identical in every strategy; it is the only external cash flow.
         cash+=base
         if i==0:
@@ -105,7 +107,7 @@ def simulate(sym,base,px,scoreframe,dynamic):
             nav_pre=prev_eq/units if units>0 else 1.
             units+=base/max(nav_pre,1e-12)
         score=float(scoreframe.loc[date,"score"]) if date in scoreframe.index else 0.
-        target=mult(prev_score) if dynamic else 1.
+        target=(mult(prev_score) if i>0 else 1.) if dynamic else 1.
         spend=min(cash,base*target)
         if spend>0:
             qty=spend/(price*(1+COST))
@@ -119,7 +121,7 @@ def simulate(sym,base,px,scoreframe,dynamic):
     return daily,orders
 
 def main():
-    spy=read("SPY"); qqq=read("QQQ"); vix=read("VIX")
+    spy=read("SPY"); qqq=read("QQQ"); vix=read("VIX"); sgov=read("SGOV")
     market=pd.DataFrame(index=spy.index.union(qqq.index).sort_values())
     market["spy"]=spy["adj_close"].reindex(market.index).ffill()
     market["qqq"]=qqq["adj_close"].reindex(market.index).ffill()
@@ -146,8 +148,9 @@ def main():
         score["market_confirmation"]=breadth
         score["macro_neutral"]=7.5
         score["score"]=score[["trend","drawdown","vix","market_confirmation","macro_neutral"]].sum(axis=1)
-        fixed,fo=simulate(sym,base,px,score,False)
-        dyn,do=simulate(sym,base,px,score,True)
+        cash_returns=sgov["adj_close"].pct_change().reindex(ix).fillna(0.0).clip(lower=-0.05)
+        fixed,fo=simulate(sym,base,px,score,cash_returns,False)
+        dyn,do=simulate(sym,base,px,score,cash_returns,True)
         results[sym]={"fixed_1x":metrics(fixed,base),"ams_score_reserve":metrics(dyn,base)}
         for label,series,orders in [("fixed_1x",fixed,fo),("ams_score_reserve",dyn,do)]:
             for r in series:
@@ -157,12 +160,12 @@ def main():
     pd.DataFrame(daily_out).to_csv(OUT/"daily_account_state.csv",index=False)
     provenance={
       "run_id":"ams-exploratory-20261202","stage":"exploratory","status":"candidate_pending_review",
-      "snapshot":str(SNAP.relative_to(ROOT)),
+      "snapshot":str(SNAP.relative_to(ROOT)),"snapshot_run_id":LATEST["run_id"],
       "source_hashes":{f"{s}.csv":sha(SNAP/f"{s}.csv") for s in ["VOO","QQQ","SPY","VIX","VXN"]},
       "adjustment":"Yahoo adj_close used as a total-return price proxy; exact cash dividend ledger not independently reconciled",
       "execution":"next-session adjusted close proxy; not exchange-executable raw-price fill",
       "cost":"5 bps per buy notional, embedded in share quantity",
-      "cash_interest":"0%",
+      "cash_interest":"SGOV adjusted-close daily return proxy applied to pre-existing reserve cash; exact distribution ledger not reconciled",
       "external_contributions":"VOO $200 and QQQ $100 per trading session, identical between fixed and dynamic strategies",
       "unavailable_score_inputs":["historical valuation/rates","earnings/cash-flow quality","market breadth"],
       "macro_fundamentals_score":"fixed neutral 7.5/15; this is not historical fundamental evidence",
