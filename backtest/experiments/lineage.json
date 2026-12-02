@@ -704,6 +704,22 @@
           "change_summary": "Replace full-position timing with daily fixed external contributions, a reserve-funded 0.5x–5x spend target, no selling, and separate VOO/QQQ ledgers."
         }
       ]
+    },
+    {
+      "experiment_id": "ams_daily_dca_vix_vxn_percentile_v1",
+      "program_id": "market_timing_hedge",
+      "display_code": "TIM-v0.92",
+      "display_name": "AMS VIX/VXN分位数波动评分探索",
+      "headline_metric_path": "strategy",
+      "created_on": "2026-12-02",
+      "parents": [
+        {
+          "experiment_id": "ams_daily_dca_score_v1",
+          "relation": "score_model_extension",
+          "rationale": "TIM-v0.91 used absolute VIX thresholds for both VOO and QQQ and contained neutral placeholders for unavailable valuation and earnings inputs. The frozen candidate snapshot also contains VXN, which is more specific to Nasdaq volatility.",
+          "change_summary": "Add rolling 252-session VIX percentile for VOO and VXN percentile for QQQ after a full 252-session VXN history is available (VIX percentile fallback before that); normalize the available 65-point trend/drawdown/volatility/market score to 100 without inventing unavailable fundamentals."
+        }
+      ]
     }
   ],
   "edges": [
@@ -1336,6 +1352,13 @@
       "relation": "walks_forward_annual_cagr_winners_from",
       "rationale": "滚动窗口显示机械最佳周期会跳动，用户希望把每个窗口的CAGR冠军延迟用于更晚的单一年份，检验这种年度换参在连续账户中是否比持有和固定14/140更有效。",
       "change_summary": "冻结父run的11个CAGR最佳周期14/14/28/14/28/140/42/14/14/14/14，依次用于2011–2021；年度边界只更换指标周期并延续原现金或QQQ仓位，新周期以自身前一日状态判断穿越，不强制交易；新增固定14、固定140和Buy & Hold基线，统一5bps。"
+    },
+    {
+      "from": "ams_daily_dca_score_v1",
+      "to": "ams_daily_dca_vix_vxn_percentile_v1",
+      "relation": "adds_vix_vxn_percentile",
+      "rationale": "The prior prototype used absolute VIX levels for QQQ as well as VOO. VXN is available in the same frozen snapshot and captures Nasdaq option-implied volatility more directly; percentile normalization also avoids treating VIX and VXN absolute levels as interchangeable.",
+      "change_summary": "Add VIX/VXN rolling 252-session percentile scoring and a normalized available-input composite; retain the four earlier strategies as comparators and keep the candidate data pending review."
     }
   ],
   "views": [
