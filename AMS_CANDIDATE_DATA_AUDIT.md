@@ -37,3 +37,16 @@ Large early-history differences in QQQ/SPY and several VOO dates are material an
 3. If exploratory AMS testing proceeds, use one internally consistent candidate source per instrument and freeze the snapshot/hash and adjustment choice in run provenance.
 4. VOO's independent 2018-11-15 OHLC supports isolating the approved anomaly at field level, but does not by itself establish the full vendor adjustment methodology.
 5. This audit is not a strategy backtest and does not validate any scoring weights or investment multipliers.
+
+## 2026-12-02 follow-up: cash proxy and exploratory DCA
+
+A later candidate snapshot `20261202T080025Z` added:
+
+| Series | Rows | Date range | Use |
+|---|---:|---|---|
+| SGOV | 1,635 | 2020-06-01–2026-12-01 | Candidate daily cash total-return proxy after launch |
+| DTB3 | 18,218 | 1954-01-04–2026-11-30 | FRED 3-month Treasury bill discount-rate proxy before SGOV launch |
+
+The frozen exploratory AMS run is `TIM-v0.80`, run `ams-exploratory-20261202-sgov-dtb3-v3`. It compares fixed 1x daily contributions against a reserve-funded score schedule under identical external contributions and 5 bps buy costs. VOO: fixed $2,880,930 ending equity, 14.42% TWR CAGR, -33.99% max drawdown; score/reserve $2,474,637, 12.53%, -27.72%. QQQ: fixed $7,835,208, 10.40%, -82.98%; score/reserve $7,475,083, 9.70%, -81.13%. Both strategy ledgers reconciled daily within 1e-6; no look-ahead dates were detected.
+
+Cash proxy limitations: SGOV adjusted-close returns are used from June 2020; before that, DTB3's annualized discount yield divided by 252 approximates daily reserve interest. This is not an exact investable SGOV history nor an exact cash yield ledger. Candidate source hashes are frozen in the run provenance. The results remain exploratory; no approval or parameter promotion is implied.
