@@ -50,6 +50,25 @@ Across all daily rows, maximum absolute differences were below:
 
 Order-side and execution-date sequences matched; order share quantities and fill prices matched exactly at the recorded precision. This validates the replay/accounting path for the supplied schedule. PyBroker replays the reference-generated orders; it does not independently generate the AMS score signals.
 
+## Descriptive subperiod decomposition
+
+These calendar blocks show regime sensitivity, but they are post-hoc descriptive slices—not a pre-registered walk-forward or locked holdout.
+
+| Symbol | Period | Fixed 1x CAGR / MDD | Revised proxy CAGR / MDD |
+|---|---|---:|---:|
+| VOO | 2010–2014 | 17.28% / -18.70% | 16.31% / -16.07% |
+| VOO | 2015–2019 | 11.67% / -19.47% | 10.44% / -17.01% |
+| VOO | 2020–2024 | 14.31% / -33.99% | 13.88% / -30.34% |
+| VOO | 2025–2026 | 14.28% / -18.69% | 14.00% / -18.09% |
+| QQQ | 1999–2004 | -4.11% / -82.89% | -4.10% / -82.98% |
+| QQQ | 2005–2009 | 3.37% / -53.38% | 3.50% / -53.05% |
+| QQQ | 2010–2014 | 18.74% / -16.09% | 18.63% / -15.96% |
+| QQQ | 2015–2019 | 16.72% / -22.80% | 16.37% / -22.25% |
+| QQQ | 2020–2024 | 19.53% / -35.12% | 19.41% / -34.82% |
+| QQQ | 2025–2026 | 15.83% / -22.77% | 15.81% / -22.69% |
+
+The revised proxy's VOO drawdown reduction appears across these blocks, but it consistently gives up some CAGR. For QQQ, the drawdown difference is small and the 1999–2004 collapse remains essentially unchanged.
+
 ## Findings
 
 1. Fixed 1x had the highest TWR CAGR and ending equity for both VOO and QQQ.
