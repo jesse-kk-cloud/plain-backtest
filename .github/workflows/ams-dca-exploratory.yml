@@ -6,6 +6,9 @@ on:
       - "backtest/scripts/run_ams_dca_exploratory.py"
       - "backtest/experiments/TIM/TIM-v0.80__26-12-02__ams_daily_dca_score/experiment.json"
       - ".github/workflows/ams-dca-exploratory.yml"
+concurrency:
+  group: ams-research-branch-writes
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
