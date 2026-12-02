@@ -1107,3 +1107,17 @@
 - 配置：[ams_daily_dca_score_v1](TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/experiment.json)
 - 运行报告：[四模型 PyBroker 回放复核](TIM/TIM-v0.91__26-12-02__ams_daily_dca_score/runs/ams-model-comparison-46846704952-a1/report.md) · [评分归一化敏感性](../../AMS_SCORE_NORMALIZATION_SENSITIVITY.md) · [候选数据审计](../../AMS_CANDIDATE_DATA_AUDIT_20261202T080025Z.md)
 <!-- END_EXPERIMENT -->
+
+
+<!-- EXPERIMENT:ams_daily_dca_vix_vxn_percentile_v1 -->
+### TIM-v0.92 · AMS VIX/VXN分位数波动评分探索 · `ams_daily_dca_vix_vxn_percentile_v1`
+- Experiment ID：`ams_daily_dca_vix_vxn_percentile_v1`
+- 发布状态：exploratory；候选行情仍为 `candidate_pending_review`，尚无正式验证或晋级。
+- 创建日期：2026-12-02
+- 策略：保持 VOO $200/交易日、QQQ $100/交易日的固定外部投入预算；比较固定1倍、回撤单因子、旧综合评分、旧改良代理评分，以及 VIX/VXN 滚动分位数归一化评分。
+- 标的：VOO、QQQ
+- 新增信号：VOO 使用 VIX 的滚动252交易日分位数；QQQ 在 VXN 累积满252个有效交易日后使用 VXN 分位数，此前回退到 VIX 分位数；只使用当日及此前数据。
+- 目的：检验 Nasdaq 专属波动率是否比对 QQQ 直接套用 VIX 绝对阈值更合理；不预设该模型优于固定1倍。
+- 配置：[ams_daily_dca_vix_vxn_percentile_v1](TIM/TIM-v0.92__26-12-02__ams_vix_vxn_percentile_dca/experiment.json)
+- 运行报告：待新一轮探索运行完成。
+<!-- END_EXPERIMENT -->
