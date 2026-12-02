@@ -8,7 +8,7 @@ import pandas as pd
 ROOT=Path(__file__).resolve().parents[2]
 LATEST=json.loads((ROOT/"data/processed/updates/ams_market_data_shadow/latest.json").read_text())
 SNAP=ROOT/"data/processed/updates/ams_market_data_shadow"/LATEST["run_id"]
-OUT=ROOT/"backtest/experiments/TIM/TIM-v0.80__26-12-02__ams_daily_dca_score/runs/ams-exploratory-20261202_sgov_v2"
+OUT=ROOT/"backtest/experiments/TIM/TIM-v0.80__26-12-02__ams_daily_dca_score/runs/ams-exploratory-20261202_sgov_dtb3_v3"
 OUT.mkdir(parents=True,exist_ok=True)
 COST=0.0005
 
@@ -148,7 +148,7 @@ def reconcile_ledger(px,cash_returns,base,daily,orders):
     return {"status":"passed","daily_rows_reconciled":len(daily),"orders_reconciled":len(orders),"tolerance":1e-6}
 
 def main():
-    spy=read("SPY"); qqq=read("QQQ"); vix=read("VIX"); sgov=read("SGOV")
+    spy=read("SPY"); qqq=read("QQQ"); vix=read("VIX"); sgov=read("SGOV"); dtb3=read("DTB3")
     market=pd.DataFrame(index=spy.index.union(qqq.index).sort_values())
     market["spy"]=spy["adj_close"].reindex(market.index).ffill()
     market["qqq"]=qqq["adj_close"].reindex(market.index).ffill()
@@ -175,7 +175,12 @@ def main():
         score["market_confirmation"]=breadth
         score["macro_neutral"]=7.5
         score["score"]=score[["trend","drawdown","vix","market_confirmation","macro_neutral"]].sum(axis=1)
-        cash_returns=sgov["adj_close"].pct_change().reindex(ix).fillna(0.0).clip(lower=-0.05)
+        sgov_returns=sgov["adj_close"].pct_change().reindex(ix)
+        tbill_returns=(dtb3["rate_pct"].reindex(ix).ffill().fillna(0.0)/100.0/252.0)
+        cash_returns=tbill_returns.copy()
+        use_sgov=sgov_returns.notna()
+        cash_returns.loc[use_sgov]=sgov_returns.loc[use_sgov]
+        cash_returns=cash_returns.fillna(0.0).clip(lower=-0.05)
         fixed,fo=simulate(sym,base,px,score,cash_returns,False)
         dyn,do=simulate(sym,base,px,score,cash_returns,True)
         fixed_check=reconcile_ledger(px,cash_returns,base,fixed,fo)
@@ -188,13 +193,13 @@ def main():
         score.assign(date=score.index.strftime("%Y-%m-%d")).to_csv(OUT/f"{sym}_daily_score.csv",index=False)
     pd.DataFrame(daily_out).to_csv(OUT/"daily_account_state.csv",index=False)
     provenance={
-      "run_id":"ams-exploratory-20261202-sgov-v2","stage":"exploratory","status":"candidate_pending_review",
+      "run_id":"ams-exploratory-20261202-sgov-dtb3-v3","stage":"exploratory","status":"candidate_pending_review",
       "snapshot":str(SNAP.relative_to(ROOT)),"snapshot_run_id":LATEST["run_id"],
-      "source_hashes":{f"{s}.csv":sha(SNAP/f"{s}.csv") for s in ["VOO","QQQ","SPY","VIX","VXN","SGOV"]},
+      "source_hashes":{f"{s}.csv":sha(SNAP/f"{s}.csv") for s in ["VOO","QQQ","SPY","VIX","VXN","SGOV","DTB3"]},
       "adjustment":"Yahoo adj_close used as a total-return price proxy; exact cash dividend ledger not independently reconciled",
       "execution":"next-session adjusted close proxy; not exchange-executable raw-price fill",
       "cost":"5 bps per buy notional, embedded in share quantity",
-      "cash_interest":"SGOV adjusted-close daily return proxy applied to pre-existing reserve cash; exact distribution ledger not reconciled",
+      "cash_interest":"SGOV adjusted-close daily total-return proxy from 2020-06 onward; before SGOV launch, DTB3 annualized discount yield divided by 252; exact cash yield ledger not reconciled",
       "external_contributions":"VOO $200 and QQQ $100 per trading session, identical between fixed and dynamic strategies",
       "unavailable_score_inputs":["historical valuation/rates","earnings/cash-flow quality","market breadth"],
       "macro_fundamentals_score":"fixed neutral 7.5/15; this is not historical fundamental evidence",
