@@ -1,0 +1,413 @@
+{
+  "run_id": "ams-vix-vxn-percentile-46850624873-a1",
+  "results": {
+    "VOO": {
+      "fixed_1x": {
+        "metrics": {
+          "start": "2010-09-09",
+          "end": "2026-12-01",
+          "sessions": 4082,
+          "daily_contribution_usd": 200.0,
+          "total_external_contributions_usd": 816400.0,
+          "ending_equity_usd": 2879402.09,
+          "ending_cash_usd": 256.34,
+          "ending_shares": 4238.21364660056,
+          "time_weighted_cagr_pct": 14.2921,
+          "max_drawdown_pct": -33.9857,
+          "annual_volatility_pct": 17.0015,
+          "sharpe_zero_rf": 0.8728,
+          "xirr_pct": 14.1566,
+          "buy_days": 4081,
+          "mean_target_multiple": 1.0,
+          "cash_days_pct": 100.0
+        },
+        "ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 4082,
+          "orders_reconciled": 4081,
+          "tolerance": 1e-06
+        },
+        "pybroker_ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 4082,
+          "orders_reconciled": 4081,
+          "tolerance": 1e-06,
+          "max_abs_cash_difference": 1.631974555493798e-10,
+          "max_abs_shares_difference": 4.547473508864641e-12,
+          "max_abs_equity_difference": 2.7939677238464355e-09,
+          "max_abs_order_shares_difference": 0.0,
+          "max_abs_order_fill_price_difference": 0.0
+        }
+      },
+      "drawdown_only": {
+        "metrics": {
+          "start": "2010-09-09",
+          "end": "2026-12-01",
+          "sessions": 4082,
+          "daily_contribution_usd": 200.0,
+          "total_external_contributions_usd": 816400.0,
+          "ending_equity_usd": 2281886.71,
+          "ending_cash_usd": 281054.26,
+          "ending_shares": 2945.302574102886,
+          "time_weighted_cagr_pct": 11.2469,
+          "max_drawdown_pct": -25.6918,
+          "annual_volatility_pct": 12.8164,
+          "sharpe_zero_rf": 0.8977,
+          "xirr_pct": 11.6849,
+          "buy_days": 4081,
+          "mean_target_multiple": 0.7166,
+          "cash_days_pct": 100.0
+        },
+        "ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 4082,
+          "orders_reconciled": 4081,
+          "tolerance": 1e-06
+        },
+        "pybroker_ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 4082,
+          "orders_reconciled": 4081,
+          "tolerance": 1e-06,
+          "max_abs_cash_difference": 5.529727786779404e-10,
+          "max_abs_shares_difference": 5.9117155615240335e-12,
+          "max_abs_equity_difference": 3.725290298461914e-09,
+          "max_abs_order_shares_difference": 0.0,
+          "max_abs_order_fill_price_difference": 0.0
+        }
+      },
+      "legacy_composite": {
+        "metrics": {
+          "start": "2010-09-09",
+          "end": "2026-12-01",
+          "sessions": 4082,
+          "daily_contribution_usd": 200.0,
+          "total_external_contributions_usd": 816400.0,
+          "ending_equity_usd": 2471550.33,
+          "ending_cash_usd": 200917.23,
+          "ending_shares": 3342.4595478097035,
+          "time_weighted_cagr_pct": 12.7167,
+          "max_drawdown_pct": -27.7118,
+          "annual_volatility_pct": 14.3742,
+          "sharpe_zero_rf": 0.9067,
+          "xirr_pct": 12.5378,
+          "buy_days": 4081,
+          "mean_target_multiple": 0.8156,
+          "cash_days_pct": 98.09
+        },
+        "ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 4082,
+          "orders_reconciled": 4081,
+          "tolerance": 1e-06
+        },
+        "pybroker_ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 4082,
+          "orders_reconciled": 4081,
+          "tolerance": 1e-06,
+          "max_abs_cash_difference": 4.3655745685100555e-10,
+          "max_abs_shares_difference": 6.366462912410498e-12,
+          "max_abs_equity_difference": 3.725290298461914e-09,
+          "max_abs_order_shares_difference": 0.0,
+          "max_abs_order_fill_price_difference": 0.0
+        }
+      },
+      "revised_composite_proxy": {
+        "metrics": {
+          "start": "2010-09-09",
+          "end": "2026-12-01",
+          "sessions": 4082,
+          "daily_contribution_usd": 200.0,
+          "total_external_contributions_usd": 816400.0,
+          "ending_equity_usd": 2657756.96,
+          "ending_cash_usd": 83585.52,
+          "ending_shares": 3789.27969326833,
+          "time_weighted_cagr_pct": 13.4042,
+          "max_drawdown_pct": -30.3314,
+          "annual_volatility_pct": 15.6623,
+          "sharpe_zero_rf": 0.8835,
+          "xirr_pct": 13.3096,
+          "buy_days": 4081,
+          "mean_target_multiple": 0.9407,
+          "cash_days_pct": 95.17
+        },
+        "ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 4082,
+          "orders_reconciled": 4081,
+          "tolerance": 1e-06
+        },
+        "pybroker_ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 4082,
+          "orders_reconciled": 4081,
+          "tolerance": 1e-06,
+          "max_abs_cash_difference": 4.3655745685100555e-10,
+          "max_abs_shares_difference": 7.275957614183426e-12,
+          "max_abs_equity_difference": 4.190951585769653e-09,
+          "max_abs_order_shares_difference": 0.0,
+          "max_abs_order_fill_price_difference": 0.0
+        }
+      },
+      "revised_volatility_percentile_proxy": {
+        "metrics": {
+          "start": "2010-09-09",
+          "end": "2026-12-01",
+          "sessions": 4082,
+          "daily_contribution_usd": 200.0,
+          "total_external_contributions_usd": 816400.0,
+          "ending_equity_usd": 2529757.27,
+          "ending_cash_usd": 158826.36,
+          "ending_shares": 3490.1017840400336,
+          "time_weighted_cagr_pct": 12.5697,
+          "max_drawdown_pct": -28.8264,
+          "annual_volatility_pct": 14.3309,
+          "sharpe_zero_rf": 0.8999,
+          "xirr_pct": 12.7856,
+          "buy_days": 4081,
+          "mean_target_multiple": 0.8413,
+          "cash_days_pct": 99.73
+        },
+        "ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 4082,
+          "orders_reconciled": 4081,
+          "tolerance": 1e-06
+        },
+        "pybroker_ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 4082,
+          "orders_reconciled": 4081,
+          "tolerance": 1e-06,
+          "max_abs_cash_difference": 2.3283064365386963e-10,
+          "max_abs_shares_difference": 6.821210263296962e-12,
+          "max_abs_equity_difference": 3.259629011154175e-09,
+          "max_abs_order_shares_difference": 0.0,
+          "max_abs_order_fill_price_difference": 0.0
+        }
+      }
+    },
+    "QQQ": {
+      "fixed_1x": {
+        "metrics": {
+          "start": "1999-03-10",
+          "end": "2026-12-01",
+          "sessions": 6976,
+          "daily_contribution_usd": 100.0,
+          "total_external_contributions_usd": 697600.0,
+          "ending_equity_usd": 7833824.18,
+          "ending_cash_usd": 174.4,
+          "ending_shares": 11691.83993504354,
+          "time_weighted_cagr_pct": 10.379,
+          "max_drawdown_pct": -82.8901,
+          "annual_volatility_pct": 26.8899,
+          "sharpe_zero_rf": 0.5022,
+          "xirr_pct": 14.5549,
+          "buy_days": 6975,
+          "mean_target_multiple": 1.0,
+          "cash_days_pct": 100.0
+        },
+        "ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 6976,
+          "orders_reconciled": 6975,
+          "tolerance": 1e-06
+        },
+        "pybroker_ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 6976,
+          "orders_reconciled": 6975,
+          "tolerance": 1e-06,
+          "max_abs_cash_difference": 2.049773684120737e-10,
+          "max_abs_shares_difference": 2.3646862246096134e-11,
+          "max_abs_equity_difference": 1.4901161193847656e-08,
+          "max_abs_order_shares_difference": 0.0,
+          "max_abs_order_fill_price_difference": 0.0
+        }
+      },
+      "drawdown_only": {
+        "metrics": {
+          "start": "1999-03-10",
+          "end": "2026-12-01",
+          "sessions": 6976,
+          "daily_contribution_usd": 100.0,
+          "total_external_contributions_usd": 697600.0,
+          "ending_equity_usd": 7307308.38,
+          "ending_cash_usd": 74005.03,
+          "ending_shares": 10795.813864992117,
+          "time_weighted_cagr_pct": 9.6505,
+          "max_drawdown_pct": -81.6222,
+          "annual_volatility_pct": 25.7419,
+          "sharpe_zero_rf": 0.4871,
+          "xirr_pct": 14.1755,
+          "buy_days": 6975,
+          "mean_target_multiple": 1.4132,
+          "cash_days_pct": 86.01
+        },
+        "ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 6976,
+          "orders_reconciled": 6975,
+          "tolerance": 1e-06
+        },
+        "pybroker_ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 6976,
+          "orders_reconciled": 6975,
+          "tolerance": 1e-06,
+          "max_abs_cash_difference": 3.055902197957039e-10,
+          "max_abs_shares_difference": 6.730260793119669e-11,
+          "max_abs_equity_difference": 1.816079020500183e-08,
+          "max_abs_order_shares_difference": 0.0,
+          "max_abs_order_fill_price_difference": 0.0
+        }
+      },
+      "legacy_composite": {
+        "metrics": {
+          "start": "1999-03-10",
+          "end": "2026-12-01",
+          "sessions": 6976,
+          "daily_contribution_usd": 100.0,
+          "total_external_contributions_usd": 697600.0,
+          "ending_equity_usd": 7497545.95,
+          "ending_cash_usd": 77145.47,
+          "ending_shares": 11075.059125547485,
+          "time_weighted_cagr_pct": 10.2508,
+          "max_drawdown_pct": -82.5493,
+          "annual_volatility_pct": 26.3015,
+          "sharpe_zero_rf": 0.503,
+          "xirr_pct": 14.3157,
+          "buy_days": 6975,
+          "mean_target_multiple": 1.2424,
+          "cash_days_pct": 84.35
+        },
+        "ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 6976,
+          "orders_reconciled": 6975,
+          "tolerance": 1e-06
+        },
+        "pybroker_ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 6976,
+          "orders_reconciled": 6975,
+          "tolerance": 1e-06,
+          "max_abs_cash_difference": 1.7462298274040222e-10,
+          "max_abs_shares_difference": 6.184563972055912e-11,
+          "max_abs_equity_difference": 2.421438694000244e-08,
+          "max_abs_order_shares_difference": 0.0,
+          "max_abs_order_fill_price_difference": 0.0
+        }
+      },
+      "revised_composite_proxy": {
+        "metrics": {
+          "start": "1999-03-10",
+          "end": "2026-12-01",
+          "sessions": 6976,
+          "daily_contribution_usd": 100.0,
+          "total_external_contributions_usd": 697600.0,
+          "ending_equity_usd": 7677396.12,
+          "ending_cash_usd": 27225.87,
+          "ending_shares": 11417.993963603429,
+          "time_weighted_cagr_pct": 10.3299,
+          "max_drawdown_pct": -82.977,
+          "annual_volatility_pct": 26.7938,
+          "sharpe_zero_rf": 0.5014,
+          "xirr_pct": 14.445,
+          "buy_days": 6975,
+          "mean_target_multiple": 1.2886,
+          "cash_days_pct": 74.77
+        },
+        "ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 6976,
+          "orders_reconciled": 6975,
+          "tolerance": 1e-06
+        },
+        "pybroker_ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 6976,
+          "orders_reconciled": 6975,
+          "tolerance": 1e-06,
+          "max_abs_cash_difference": 2.3283064365386963e-10,
+          "max_abs_shares_difference": 9.276845958083868e-11,
+          "max_abs_equity_difference": 6.891787052154541e-08,
+          "max_abs_order_shares_difference": 0.0,
+          "max_abs_order_fill_price_difference": 0.0
+        }
+      },
+      "revised_volatility_percentile_proxy": {
+        "metrics": {
+          "start": "1999-03-10",
+          "end": "2026-12-01",
+          "sessions": 6976,
+          "daily_contribution_usd": 100.0,
+          "total_external_contributions_usd": 697600.0,
+          "ending_equity_usd": 7441949.9,
+          "ending_cash_usd": 51787.77,
+          "ending_shares": 11029.927941359247,
+          "time_weighted_cagr_pct": 10.2092,
+          "max_drawdown_pct": -82.3996,
+          "annual_volatility_pct": 26.3368,
+          "sharpe_zero_rf": 0.5013,
+          "xirr_pct": 14.2751,
+          "buy_days": 6975,
+          "mean_target_multiple": 1.2833,
+          "cash_days_pct": 85.99
+        },
+        "ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 6976,
+          "orders_reconciled": 6975,
+          "tolerance": 1e-06
+        },
+        "pybroker_ledger_check": {
+          "status": "passed",
+          "daily_rows_reconciled": 6976,
+          "orders_reconciled": 6975,
+          "tolerance": 1e-06,
+          "max_abs_cash_difference": 3.346940502524376e-10,
+          "max_abs_shares_difference": 6.366462912410498e-11,
+          "max_abs_equity_difference": 2.7939677238464355e-08,
+          "max_abs_order_shares_difference": 0.0,
+          "max_abs_order_fill_price_difference": 0.0
+        }
+      }
+    }
+  },
+  "provenance": {
+    "run_id": "ams-vix-vxn-percentile-46850624873-a1",
+    "stage": "exploratory",
+    "status": "candidate_pending_review",
+    "snapshot": "data/processed/updates/ams_market_data_shadow/20261202T080025Z",
+    "snapshot_run_id": "20261202T080025Z",
+    "source_hashes": {
+      "VOO.csv": "f39dbe108c7b3ed4dc3c09c091ec80f64ab03087049823c9921d02eaa82c118a",
+      "QQQ.csv": "825c927e08027c7ccec022559e84cf1dd0869ce069c51c0780211cac574a6553",
+      "SPY.csv": "c96c5ff2a068c53b346ee332daec8aad20bbb8890149d765e07b1cdca1b8a7e8",
+      "VIX.csv": "58a1de3165dbb4a581f6922352d48fc9afbf885de20929acd4bc4bf1efd6c2bb",
+      "VXN.csv": "6624a480a3b664750121fb552bc2882df15b7df97942edd59afa85fba32d6318",
+      "SGOV.csv": "fd79915be7c7617e5b638507e33ac93eefab05146d5410192399a494225f9908",
+      "DTB3.csv": "ddbb701242ee5df4b4e82f0c74e6d49fa4bf51bf6f7723c6c6470ca3c891d7da"
+    },
+    "adjustment": "Yahoo adj_close used as a total-return price proxy; exact cash dividend ledger not independently reconciled",
+    "execution": "next-session adjusted close proxy after the first-session warmup; not exchange-executable raw-price fill",
+    "cost": "5 bps per buy notional, embedded in share quantity",
+    "cash_interest": "SGOV adjusted-close daily total-return proxy from 2020-06 onward; before SGOV launch, DTB3 annualized discount yield divided by 252; exact cash yield ledger not reconciled",
+    "external_contributions": "VOO $200 and QQQ $100 per trading session, identical between fixed and dynamic strategies",
+    "unavailable_score_inputs": [
+      "historical valuation/rates",
+      "earnings/cash-flow quality",
+      "market breadth"
+    ],
+    "legacy_score_definition": "trend 25 + drawdown 25 + VIX 20 + market proxy 15 + macro neutral 7.5/15",
+    "drawdown_only_definition": "drawdown score (0-25) scaled to 0-100 before the frozen multiplier map",
+    "revised_score_definition": "trend+drawdown 35 + VIX 15 + market proxy 15 + valuation/rates neutral 7.5/15 + earnings/cash-flow neutral 10/20",
+    "volatility_percentile_definition": "rolling 252-session percentile; VOO uses VIX; QQQ uses VXN when a full window is available and VIX percentile before then; score bands 50/70/85/95 percentiles",
+    "revised_volatility_percentile_score_definition": "trend 17.5 + drawdown 17.5 + volatility percentile 15 + market proxy 15, normalized from available 65 points to 100; no neutral placeholders",
+    "macro_fundamentals_score": "fixed neutral scores for unavailable valuation/rates and earnings/cash-flow inputs; not historical fundamental evidence",
+    "market_confirmation": "proxy using SPY and QQQ below their 200-session moving averages; not full market breadth",
+    "created_at_utc": "2026-12-02T09:29:52.392388+00:00"
+  }
+}
