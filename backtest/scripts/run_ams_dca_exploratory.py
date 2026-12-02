@@ -2,11 +2,13 @@ from __future__ import annotations
 import csv, hashlib, json, math, os
 from pathlib import Path
 from datetime import datetime, timezone
+import sys
 import numpy as np
 import pandas as pd
-from quantkit.stochrsi_scaled_pools import ScaledPoolResult, run_compiled_pybroker, compiled_daily_state
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/"backtest"))
+from quantkit.stochrsi_scaled_pools import ScaledPoolResult, run_compiled_pybroker, compiled_daily_state
 LATEST=json.loads((ROOT/"data/processed/updates/ams_market_data_shadow/latest.json").read_text())
 SNAP=ROOT/"data/processed/updates/ams_market_data_shadow"/LATEST["run_id"]
 RUN_ID=os.environ.get("AMS_RUN_ID") or f"ams-model-comparison-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
